@@ -1,8 +1,4 @@
-/**
- * jsPDF und jspdf-autotable werden erst geladen, wenn wirklich exportiert
- * wird. Statisch importiert hingen sie mitsamt html2canvas im ersten
- * JS-Bundle — 226 kB, die niemand braucht, der nur die Startseite ansieht.
- */
+/** jsPDF und jspdf-autotable werden erst beim Export geladen, weil sie statisch 226 kB ins erste Bundle legten. */
 let pdfLibs = null;
 async function loadPdfLibs() {
   if (!pdfLibs) {
@@ -15,14 +11,7 @@ async function loadPdfLibs() {
   return pdfLibs;
 }
 
-/**
- * The packing list as the sheet it always was.
- *
- * jsPDF cannot load the app's variable woff2 faces, so the print sheet uses
- * the closest pair it does carry: Helvetica for labels, Courier for every
- * measured value — the same split the screen makes between Archivo and Martian
- * Mono. Rules, title block and hierarchy are identical to the web sheet.
- */
+/** jsPDF cannot load the app's variable woff2 faces, so Helvetica and Courier stand in for Archivo and Martian Mono. */
 
 const INK = [16, 16, 16];
 const RULE = [214, 213, 208];
@@ -45,14 +34,6 @@ const value = (doc, text, x, y, size = 10) => {
   doc.text(String(text), x, y);
 };
 
-/**
- * @param {object} data
- * @param {Record<string, Array>} data.itemsByCategory
- * @param {object} data.tour  tour form values, all optional
- * @param {number} data.totalWeight  grams
- * @param {number} data.totalPrice   euros
- * @returns {string} the filename written
- */
 export async function exportPacklistPdf({
   itemsByCategory = {},
   tour = {},
@@ -75,7 +56,6 @@ export async function exportPacklistPdf({
     ])
   );
 
-  /* --- Title block ----------------------------------------------------- */
   doc.setDrawColor(...INK);
   doc.setLineWidth(0.5);
   doc.line(MARGIN, 16, pageW - MARGIN, 16);
@@ -119,7 +99,6 @@ export async function exportPacklistPdf({
   doc.setLineWidth(0.2);
   doc.line(MARGIN, 47, pageW - MARGIN, 47);
 
-  /* --- Totals ---------------------------------------------------------- */
   const totals = [
     ["Items", String(rows.length)],
     ["Total weight", `${(totalWeight / 1000).toFixed(2)} kg`],
@@ -137,7 +116,6 @@ export async function exportPacklistPdf({
   doc.setLineWidth(0.5);
   doc.line(MARGIN, 64, pageW - MARGIN, 64);
 
-  /* --- Schedule of items ----------------------------------------------- */
   autoTable(doc, {
     startY: 70,
     margin: { left: MARGIN, right: MARGIN, bottom: 20 },
@@ -169,7 +147,7 @@ export async function exportPacklistPdf({
       3: { cellWidth: 18, halign: "right" },
       4: { cellWidth: 22, halign: "right" },
     },
-    /* The tick box is drawn, not typed — a bracket pair prints as noise. */
+    /* The tick box is drawn, not typed, because a bracket pair prints as noise. */
     didDrawCell: (d) => {
       if (d.section !== "body" || d.column.index !== 0) return;
       const s = 3.6;

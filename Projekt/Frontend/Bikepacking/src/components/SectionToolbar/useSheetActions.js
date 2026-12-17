@@ -5,12 +5,6 @@ import { SetupItemsContext } from "../../Context/SetupItemsContext.jsx";
 import { exportPacklistPdf } from "../../lib/pdf.js";
 import api, { errorMessage } from "../../lib/api.js";
 
-/**
- * Everything the tour and packlist toolbars do to the server, kept out of the
- * markup. Each action reports through `notify(tone, message)` and flips a busy
- * flag, so the buttons can show a running state instead of silently doing
- * nothing while a request is in flight.
- */
 export default function useSheetActions({ tourInfo, notify }) {
   const [busy, setBusy] = useState(null);
 
@@ -66,8 +60,7 @@ export default function useSheetActions({ tourInfo, notify }) {
       Type: rideType,
       Mode: tourMode,
       GPX_file: tourInfo?.gpxFileName || "",
-      // Aus der GPX-Datei gelesen. Ohne das stünde die Tour später mit
-      // 0 km / 0 m im Index, obwohl der Track dranhängt.
+      // Aus der GPX-Datei, sonst stünde die Tour mit 0 km / 0 m im Index.
       Distance: Math.round(Number(tourInfo?.km) || 0),
       Elevation: Math.round(Number(tourInfo?.hm) || 0),
     };
@@ -80,8 +73,7 @@ export default function useSheetActions({ tourInfo, notify }) {
         return;
       }
 
-      // POST gibt die Tour samt Id zurück und hängt sie ans eigene Konto —
-      // die alte Suche über alle Felder braucht es dafür nicht mehr.
+      // POST gibt die Tour samt Id zurück und hängt sie ans eigene Konto.
       const { data } = await api.post("/tours", payload);
       setActiveTourId(data._id);
 
@@ -105,7 +97,6 @@ export default function useSheetActions({ tourInfo, notify }) {
     notify,
   ]);
 
-  /** Saves into the open setup, or asks for a name when there is none yet. */
   const saveSetup = useCallback(async () => {
     const ids = allItemIds();
     if (ids.length === 0) {
@@ -146,8 +137,7 @@ export default function useSheetActions({ tourInfo, notify }) {
         setActiveSetupId(data._id);
         sessionStorage.removeItem("addedItems");
 
-        // Hängt die Liste an die offene Tour — ohne Packliste darf eine Tour
-        // nicht veröffentlicht werden.
+        // Hängt die Liste an die offene Tour, weil eine Tour ohne Packliste nicht veröffentlicht werden darf.
         if (activeTourId) {
           await api.put(`/tours/${activeTourId}`, { Itemlist: data._id });
         }
@@ -166,8 +156,7 @@ export default function useSheetActions({ tourInfo, notify }) {
       notify("error", "The list is empty — there is nothing to print yet.");
       return;
     }
-    // Der PDF-Code wird erst hier nachgeladen, das dauert einen Moment —
-    // solange zeigt der Knopf seinen laufenden Zustand.
+    // Der PDF-Code wird erst hier nachgeladen, solange zeigt der Knopf seinen laufenden Zustand.
     setBusy("pdf");
     try {
       const file = await exportPacklistPdf({

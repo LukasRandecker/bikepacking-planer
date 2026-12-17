@@ -9,11 +9,7 @@ import hero800 from "../assets/HeroIMG1-800.webp";
 import hero1200 from "../assets/HeroIMG1-1200.webp";
 import hero1600 from "../assets/HeroIMG1-1600.webp";
 
-/**
- * Das Aufmacherbild ist das LCP-Element der Startseite. In einer Groesse
- * ausgeliefert kostete es auf dem Handy 263 kB fuer eine 370px breite Flaeche;
- * mit diesen Stufen sind es 29 kB.
- */
+/** Stufen fuer das LCP-Bild, weil es in einer Groesse auf dem Handy 263 kB statt 29 kB kostete. */
 const heroSrcSet = [
   `${hero480} 480w`,
   `${hero800} 800w`,

@@ -1,18 +1,4 @@
-/**
- * Einmalige Migration: Alt-Uploads auf sichere Dateinamen bringen.
- *
- * Bis zur Härtung der Upload-Routen landete der Dateiname des Clients
- * unverändert auf der Platte — inklusive Leerzeichen und Sonderzeichen. Die
- * Leseroute normalisiert Namen jetzt (`safeName`), bevor sie einen Pfad daraus
- * baut. Für Altdateien heißt das: sie liegen unter einem Namen, den die Route
- * nie erzeugt, und sind damit nicht mehr erreichbar.
- *
- * Dieser Lauf benennt sie auf der Platte um und zieht die Verweise in der
- * Datenbank nach (`Tour.GPX_file`, `Item.IMG`). Dateien, deren Name schon
- * passt, bleiben unberührt; der Lauf ist wiederholbar.
- *
- *   npm run migrate:uploads
- */
+/** Einmalige, wiederholbare Migration, die Alt-Uploads auf die Namen von `safeName` umbenennt und die Verweise nachzieht, weil sie sonst nicht mehr erreichbar wären. */
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
@@ -27,11 +13,7 @@ const { safeName } = require('../uploadSafety.js');
 const GPX_DIR = path.join(__dirname, '..', 'files', 'bikepacking');
 const IMG_DIR = path.join(__dirname, '..', 'images', 'bikepacking');
 
-/**
- * Benennt um und gibt die Zuordnung alt → neu zurück. Kollidiert der neue Name
- * mit einer anderen Datei, bekommt er eine Nummer angehängt, statt sie zu
- * überschreiben.
- */
+/** Hängt bei Kollision eine Nummer an, statt eine andere Datei zu überschreiben. */
 function normaliseDir(dir) {
   if (!fs.existsSync(dir)) return new Map();
 

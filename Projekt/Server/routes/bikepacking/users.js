@@ -18,18 +18,12 @@ const { GPX_DIR } = require('../../GPX_Upload.js');
 const { IMG_DIR } = require('../../IMG_Upload.js');
 
 const { COOKIE } = verifyToken;
-/** Nur ein Hinweis fuers Frontend, keine Vollmacht. Siehe setSessionCookie(). */
+/** Nur ein Hinweis fuers Frontend, keine Vollmacht. */
 const HINT_COOKIE = 'signed_in';
 const SALT_ROUNDS = 12;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-/**
- * Bremse fuer die beiden Routen, an denen sich Passwoerter raten lassen.
- *
- * Vorher liefen 30 Fehlversuche in 19 Sekunden ohne jede Gegenwehr durch.
- * Gezaehlt werden nur die gescheiterten Versuche — wer sein Passwort kennt,
- * merkt von der Sperre nichts.
- */
+/** Bremse fuer Login und Registrierung, die nur gescheiterte Versuche zaehlt, damit wer sein Passwort kennt nichts merkt. */
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -44,14 +38,7 @@ const MAX_USERNAME = 32;
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 200;
 
-/**
- * Setzt das Sitzungs-Cookie.
- *
- * `httpOnly` hält den Token aus dem Zugriff von JavaScript, `sameSite: 'lax'`
- * verhindert, dass eine fremde Seite mitgeschickte Cookies für schreibende
- * Anfragen missbraucht. `secure` bleibt lokal aus, weil die App über http
- * läuft — beim Deployment gehört es an (siehe COOKIE_SECURE).
- */
+/** `httpOnly` gegen Zugriff aus JavaScript, `sameSite: 'lax'` gegen fremde schreibende Anfragen und `secure` per COOKIE_SECURE, weil lokal http laeuft. */
 function setSessionCookie(res, user) {
   const token = jwt.sign(
     { id: String(user._id), username: user.username },
@@ -67,12 +54,7 @@ function setSessionCookie(res, user) {
     path: '/'
   });
 
-  // Ein zweites, absichtlich lesbares Cookie ohne jede Vollmacht: es sagt dem
-  // Frontend nur, dass es sich lohnt, nach `/users/me` zu fragen. Den echten
-  // Token kann JavaScript nicht sehen, also fragte die App bisher bei jedem
-  // Seitenaufruf — und jeder anonyme Besucher bekam ein 401 in die Konsole.
-  // Wer dieses Cookie faelscht, gewinnt nichts: autorisiert wird weiterhin
-  // ausschliesslich ueber den Token.
+  // Absichtlich lesbares Cookie ohne Vollmacht, damit das Frontend nur bei Bedarf nach `/users/me` fragt, statt jedem Besucher ein 401 zu erzeugen.
   res.cookie(HINT_COOKIE, '1', {
     httpOnly: false,
     sameSite: 'lax',
@@ -82,7 +64,6 @@ function setSessionCookie(res, user) {
   });
 }
 
-/** Beide Cookies zusammen loeschen — sie gehoeren zur selben Sitzung. */
 function clearSession(res) {
   res.clearCookie(COOKIE, { path: '/' });
   res.clearCookie(HINT_COOKIE, { path: '/' });
@@ -107,7 +88,7 @@ function validateCredentials(body) {
   return { errors, username, password };
 }
 
-/** Die öffentliche Sicht auf ein Konto. Nie mehr als das. */
+/** Die oeffentliche Sicht auf ein Konto und nie mehr als das. */
 const publicUser = (user) => ({
   _id: user._id,
   username: user.username,
@@ -154,8 +135,7 @@ router.post('/register', authLimiter, async (req, res) => {
     setSessionCookie(res, user);
     res.status(201).json(publicUser(user));
   } catch (err) {
-    // Der unique-Index kann trotz Vorabprüfung zuschlagen (zwei Anfragen
-    // gleichzeitig) — das ist kein Serverfehler.
+    // Der unique-Index kann bei zwei gleichzeitigen Anfragen trotz Vorabpruefung zuschlagen, das ist kein Serverfehler.
     if (err.code === 11000) {
       return res.status(409).json({ message: 'That username is taken.' });
     }
@@ -189,8 +169,7 @@ router.post('/login', authLimiter, async (req, res) => {
 
     const user = await User.findOne({ username }).select('+pw');
 
-    // Eine Antwort für beide Fälle: Wer raten will, soll nicht erfahren,
-    // welche Benutzernamen es gibt.
+    // Eine Antwort fuer beide Faelle, damit niemand erfaehrt, welche Benutzernamen es gibt.
     const ok = user && (await bcrypt.compare(password, user.pw));
     if (!ok) {
       return res.status(401).json({ message: 'That username and password do not match.' });
@@ -319,14 +298,11 @@ router.delete('/me', verifyToken, async (req, res) => {
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    // Die eigenen Touren gehen mit. Ohne das blieben sie liegen — und eine
-    // veroeffentlichte Tour stand danach fuer immer im Index, weil `ownTour()`
-    // auf kein Konto mehr passte und sie niemand mehr zurueckziehen konnte.
+    // Die eigenen Touren gehen mit, sonst stuende eine veroeffentlichte Tour fuer immer im Index, ohne dass sie jemand zurueckziehen kann.
     const tours = await Tour.find({ Owner: user._id }).lean();
     await Tour.deleteMany({ Owner: user._id });
 
-    // Erst nach dem Loeschen aufraeumen: `dropIfUnused` fragt die Datenbank,
-    // ob noch eine andere Tour auf die Datei zeigt.
+    // Erst nach dem Loeschen aufraeumen, weil `dropIfUnused` die Datenbank nach anderen Touren fragt.
     for (const tour of tours) {
       await dropIfUnused(GPX_DIR, tour.GPX_file, { GPX_file: tour.GPX_file });
       if (tour.Cover && tour.Cover.startsWith('/images/bikepacking/')) {
@@ -340,9 +316,7 @@ router.delete('/me', verifyToken, async (req, res) => {
     // Persoenliche Kopien sieht ohnehin nur dieses Konto.
     await Item.deleteMany({ Owner: user._id, Source: 'PRIVATE' });
 
-    // Beigesteuerte Eintraege bleiben: sie stehen in fremden Packlisten und
-    // waeren dort sonst ploetzlich weg. Sie verlieren nur ihren Besitzer und
-    // sind damit fuer niemanden mehr aenderbar.
+    // Beitraege bleiben, weil sie in fremden Packlisten stehen, und verlieren nur ihren Besitzer.
     await Item.updateMany(
       { Owner: user._id, Source: 'COMMUNITY' },
       { $set: { Owner: null } }
@@ -357,14 +331,6 @@ router.delete('/me', verifyToken, async (req, res) => {
   }
 });
 
-/*
- * Bewusst nicht mehr vorhanden:
- *   GET /users                  — lieferte jedes Konto samt Passwort aus
- *   GET /users/:id              — jedes fremde Konto, ebenfalls mit Passwort
- *   GET /users/username/:name   — trug den Login-Vergleich in den Client
- *   PUT /users/:id/addTours     — schrieb auf jedes beliebige Konto
- *   PUT /users/:id/addItemlists — dito
- * Ersetzt durch /me und /me/*, die immer nur das Konto aus dem Token treffen.
- */
+/* Die alten Routen /users, /users/:id und /users/:id/add* sind bewusst entfallen, weil sie Passwoerter auslieferten oder auf fremde Konten schrieben. */
 
 module.exports = router;

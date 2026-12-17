@@ -5,9 +5,7 @@ const Item = require('../../models/bikepacking/item.js');
 const { SHARED_SOURCES } = Item;
 const verifyToken = require('../session/verifyToken.js');
 
-// Die sechs Kategorien, die die Packliste im Frontend zeichnet. Alles andere
-// wird abgelehnt, damit kein Item in einer Kategorie landet, die nie gerendert
-// wird und damit unsichtbar bleibt.
+// Nur die sechs Kategorien, die die Packliste zeichnet, damit kein Item in einer unsichtbaren Kategorie landet.
 const CATEGORIES = [
   'Bike and Bags',
   'Camping Gear',
@@ -23,14 +21,10 @@ const MAX_KEYWORDS = 300;
 const MAX_LINK = 500;
 const MAX_QUERY = 80;
 
-/** Für den Regex-Teil der Suche: Nutzereingabe ist kein Muster. */
+/** Escapt die Suche, weil Nutzereingabe kein Regex-Muster sein darf. */
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/**
- * Prüft den Rumpf eines Items. Gibt { errors, value } zurück; `value` enthält
- * nur die Felder, die durchkommen dürfen — kein Durchreichen von req.body,
- * sonst setzt sich der Client sein eigenes `Source` oder `Owner`.
- */
+/** Gibt nur erlaubte Felder zurück statt req.body durchzureichen, sonst setzt sich der Client sein eigenes `Source` oder `Owner`. */
 function validateItem(body, { partial = false } = {}) {
   const errors = [];
   const value = {};
@@ -94,8 +88,7 @@ function validateItem(body, { partial = false } = {}) {
     else value.IMG = img;
   }
 
-  // `Owner` steht bewusst nicht in dieser Liste: wem ein Item gehört, sagt
-  // der Token, nicht der Client.
+  // `Owner` fehlt bewusst, weil der Token sagt, wem ein Item gehört, nicht der Client.
 
   return { errors, value };
 }
@@ -205,9 +198,7 @@ router.get('/', verifyToken.optionalToken, async (req, res) => {
       return res.status(400).json({ message: 'source must be CATALOG, USER or ALL.' });
     }
 
-    // Geteilt ist geteilt: der Grundkatalog und alles, was Nutzer beigesteuert
-    // haben, ist für jeden sichtbar. Persönliche Kopien (PRIVATE) sieht nur,
-    // wem sie gehören — eine angepasste Dublette ist kein Katalogeintrag.
+    // Grundkatalog und Beiträge sieht jeder, persönliche Kopien (PRIVATE) nur ihr Konto.
     const visibility = [];
     if (source === 'CATALOG' || source === 'ALL') {
       visibility.push({ Source: { $in: SHARED_SOURCES } });
@@ -300,9 +291,7 @@ router.post('/', verifyToken, async (req, res) => {
     const { errors, value } = validateItem(req.body);
     if (errors.length) return res.status(400).json({ message: errors.join(' ') });
 
-    // Selbst angelegte Items gehen in den gemeinsamen Katalog: was einer
-    // vermisst hat, vermissen andere auch. Wer es beigesteuert hat, steht in
-    // `Owner` und ist der Einzige, der es später ändern kann.
+    // Selbst angelegte Items gehen in den gemeinsamen Katalog, ändern darf sie später nur, wer in `Owner` steht.
     const item = new Item({ ...value, Source: 'COMMUNITY', Owner: req.user.id });
     const savedItem = await item.save();
     res.status(201).json(savedItem);
@@ -337,8 +326,7 @@ router.get('/:id', verifyToken.optionalToken, async (req, res) => {
     const item = await Item.findById(req.params.id);
     if (!item) return res.status(404).json({ message: 'Item not found' });
 
-    // Katalog und beigesteuerte Einträge sind öffentlich; persönliche Kopien
-    // gehören nur ihrem Konto.
+    // Katalog und Beiträge sind öffentlich, persönliche Kopien gehören nur ihrem Konto.
     const mine = req.user && String(item.Owner) === req.user.id;
     if (!SHARED_SOURCES.includes(item.Source) && !mine) {
       return res.status(404).json({ message: 'Item not found' });
@@ -394,8 +382,7 @@ router.post('/:id/fork', verifyToken, async (req, res) => {
       Section: source.Section,
       Keywords: source.Keywords,
       ...value,
-      // Eine angepasste Kopie ist kein Katalogeintrag, sondern eine Notiz für
-      // die eigene Liste — sonst stünde jedes Item bald fünfmal im Katalog.
+      // PRIVATE statt Katalogeintrag, sonst stünde jedes Item bald fünfmal im Katalog.
       Source: 'PRIVATE',
       Owner: req.user.id
     });
@@ -448,8 +435,7 @@ router.put('/:id', verifyToken, async (req, res) => {
       });
     }
 
-    // Beigesteuerte Einträge stehen in fremden Packlisten — ändern darf sie
-    // nur, wer sie beigesteuert hat. Für alle anderen gibt es /fork.
+    // Beiträge stehen in fremden Packlisten, deshalb ändert sie nur, wer sie beigesteuert hat, alle anderen nutzen /fork.
     if (String(existing.Owner) !== req.user.id) {
       return existing.Source === 'COMMUNITY'
         ? res.status(409).json({

@@ -9,16 +9,7 @@ import { DEMO } from "../../lib/demo.js";
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-/**
- * Ein Gegenstand, den der Katalog nicht hergab.
- *
- * Was hier entsteht, landet im gemeinsamen Katalog: was einer vermisst hat,
- * vermissen andere auch. Deshalb fragt das Formular nach Marke und
- * Suchbegriffen — ein Eintrag, den niemand findet, hilft niemandem.
- *
- * Das Foto ist optional, weil der Katalog selbst keines hat: ohne Bild
- * bekommt der Eintrag dasselbe schwarze Rechteck wie jede Katalogzeile.
- */
+/** Fragt nach Marke und Suchbegriffen, weil der Eintrag im gemeinsamen Katalog landet und ein Eintrag, den niemand findet, niemandem hilft. */
 const Packlist_NewItem = ({ category, onClose, onSave }) => {
   const [values, setValues] = useState({
     item: "",
@@ -37,8 +28,7 @@ const Packlist_NewItem = ({ category, onClose, onSave }) => {
 
   const brandListId = useId();
 
-  // Vorschlagsliste, damit nicht "Gore Wear", "GoreWear" und "gore wear" als
-  // drei Marken im Katalog landen.
+  // Vorschlagsliste, damit nicht "Gore Wear", "GoreWear" und "gore wear" als drei Marken im Katalog landen.
   useEffect(() => {
     let cancelled = false;
     api
@@ -194,8 +184,7 @@ const Packlist_NewItem = ({ category, onClose, onSave }) => {
           hint="Optional — where you bought it, so others can find it again."
         />
 
-        {/* Ein Foto wird auf den Server geladen — ohne Server gibt es nichts,
-            wohin. Das Feld verschwindet, statt beim Speichern zu scheitern. */}
+        {/* Ohne Server verschwindet das Fotofeld, statt beim Speichern zu scheitern. */}
         {DEMO ? null : (
           <>
         <FileDrop

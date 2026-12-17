@@ -1,16 +1,4 @@
-/**
- * Einmalige Migration: Eigentum an Touren nachtragen.
- *
- * Vor der Umstellung auf echte Autorisierung stand nirgends, wem eine Tour
- * gehört — die Verbindung existierte nur in eine Richtung, als Id-Liste am
- * Konto (`user.tours`). Die Routen fragen jetzt `Tour.Owner`, und ohne diesen
- * Lauf wären Alt-Touren für ihr eigenes Konto unsichtbar.
- *
- * Angefasst wird nur, was eindeutig ist: Touren, die an genau einem Konto
- * hängen und noch keinen Owner haben. Besitzerlose Touren bleiben besitzerlos.
- *
- *   npm run migrate:owners
- */
+/** Einmalige Migration, die `Tour.Owner` nur dort nachträgt, wo eine Tour an genau einem Konto hängt. */
 const path = require('path');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
@@ -25,7 +13,6 @@ async function migrate() {
 
   const users = await User.find().lean();
 
-  // Erst zählen, an wie vielen Konten jede Tour hängt.
   const claims = new Map();
   users.forEach((user) => {
     (user.tours || []).forEach((tourId) => {

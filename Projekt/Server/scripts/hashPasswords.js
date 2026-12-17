@@ -1,18 +1,4 @@
-/**
- * Einmalige Migration: Klartext-Passwörter in bcrypt-Hashes überführen.
- *
- * Vor der Umstellung auf einen echten Login lagen die Passwörter im Klartext
- * in der Datenbank (und wurden über `GET /users` sogar ausgeliefert). Ohne
- * diesen Lauf käme kein Altkonto mehr durch den Login, weil bcrypt.compare
- * gegen einen Klartextwert immer fehlschlägt.
- *
- * Erkannt wird ein bereits gehashter Wert am bcrypt-Präfix ($2a$/$2b$/$2y$);
- * der Lauf ist dadurch wiederholbar.
- *
- * Die Klartext-Passwörter werden dabei nicht ausgegeben.
- *
- *   npm run migrate:passwords
- */
+/** Einmalige, wiederholbare Migration von Klartext-Passwörtern zu bcrypt-Hashes, erkannt am Präfix $2a$/$2b$/$2y$, ohne die Klartexte auszugeben. */
 const path = require('path');
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');

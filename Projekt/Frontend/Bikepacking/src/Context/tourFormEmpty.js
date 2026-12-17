@@ -1,10 +1,4 @@
-/**
- * Der Zustand eines unbeschriebenen Tourblatts.
- *
- * Steht an einer Stelle, damit "neu anfangen" und "zum ersten Mal öffnen"
- * garantiert dasselbe ergeben — der Context nimmt ihn als Vorgabewert, der
- * Provider als Startwert seiner States und `resetTourForm()` als Ziel.
- */
+/** An einer Stelle, damit "neu anfangen" und "zum ersten Mal öffnen" garantiert dasselbe ergeben. */
 export const EMPTY = {
   tourName: "",
   startDate: "",

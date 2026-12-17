@@ -31,10 +31,7 @@ const Upload_GPX_Popup = ({ onClose, onUploadSuccess }) => {
       onUploadSuccess?.(res.data);
       onClose();
     } catch (err) {
-      // Die Meldung kommt aus der Antwort, wenn es eine gibt — im Demo-Modus
-      // vom Parser im Browser, sonst vom Server. Der Ersatztext greift nur,
-      // wenn keine da ist, und darf dann nicht auf einen Port verweisen, den
-      // es in einer oeffentlichen Demo nicht gibt.
+      // Die Meldung kommt aus der Antwort, und der Ersatztext darf nicht auf einen Port verweisen, den es in der Demo nicht gibt.
       setError(
         errorMessage(
           err,
@@ -50,7 +47,6 @@ const Upload_GPX_Popup = ({ onClose, onUploadSuccess }) => {
     }
   };
 
-  /** Eine der mitgelieferten Beispieldateien auf das Blatt holen. */
   const plotExample = async (track) => {
     setError("");
     setBusy(true);
@@ -85,11 +81,7 @@ const Upload_GPX_Popup = ({ onClose, onUploadSuccess }) => {
       <div className="flex flex-col gap-4">
         {error ? <Note tone="error">{error}</Note> : null}
 
-        {/* Dieselbe Drop-Zone wie im Publish-Dialog und beim Anlegen eines
-            Items. Vorher hatte diese Stelle ihre eigene Kopie — samt eigener
-            Groessenanzeige, die unter einem Kilobyte "0 KB" schrieb, und einem
-            unbeschrifteten Dateifeld. Pruefung von Endung und Groesse steckt
-            jetzt in FileDrop; der Server prueft ohnehin noch einmal. */}
+        {/* Dieselbe Drop-Zone wie im Publish-Dialog, die Endung und Groesse prueft, waehrend der Server ohnehin noch einmal prueft. */}
         <FileDrop
           label="GPX track"
           idleTitle="Drop a GPX file or browse"
@@ -111,8 +103,7 @@ const Upload_GPX_Popup = ({ onClose, onUploadSuccess }) => {
           hand.
         </p>
 
-        {/* Die meisten Besucher haben keine GPX-Datei zur Hand. Ohne diese
-            beiden Zeilen sehen sie eine leere Karte und gehen wieder. */}
+        {/* Beispieldateien, weil die meisten Besucher keine GPX-Datei zur Hand haben. */}
         {DEMO ? (
           <div className="border border-ink">
             <div className="flex items-baseline justify-between gap-4 border-b border-ink px-3 py-2">

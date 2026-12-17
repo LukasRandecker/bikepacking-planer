@@ -2,12 +2,6 @@ import { useContext } from "react";
 import { TourFormContext } from "../../Context/TourFormContext.jsx";
 import { Field, SegmentedChoice } from "../ui/Controls.jsx";
 
-/**
- * The title block of the tour: the fields that describe the ride the route
- * alone cannot. Every either/or is one segmented strip — the pill toggles this
- * replaced were the only round things left on the sheet, and they hid which
- * side was actually selected.
- */
 const Tour_Form = () => {
   const {
     tourName,

@@ -8,10 +8,6 @@ const VARIANTS = {
   quiet: "c-btn--quiet",
 };
 
-/**
- * Every action in the app. The hover fill is plotted left to right; the label
- * is mono caps because a control on a drawing sheet is a stamped instruction.
- */
 export function Button({
   variant = "ink",
   icon: Icon,
@@ -39,11 +35,7 @@ export function Button({
   );
 }
 
-/**
- * A labelled field. The label is always rendered and always linked — the app
- * has no placeholder-only inputs, because a placeholder disappears the moment
- * someone starts typing.
- */
+/** The label is always rendered and linked, because a placeholder disappears once someone starts typing. */
 export function Field({
   label,
   hint,
@@ -97,11 +89,6 @@ export function Field({
   );
 }
 
-/**
- * Segmented choice: real radio inputs rendered as abutting cells of one ruled
- * strip. This replaces the old pill toggles and the native category select —
- * one control shape for every either/or on the sheet.
- */
 export function SegmentedChoice({
   legend,
   name,
@@ -139,11 +126,6 @@ export function SegmentedChoice({
   );
 }
 
-/**
- * Picking one saved record from a list. A radio group wearing the sheet's row
- * grammar: the chosen row inverts to ink, so the selection is readable without
- * hunting for a dot.
- */
 export function RecordPicker({ legend, name, value, onChange, records }) {
   return (
     <fieldset className="border-0 p-0">
@@ -190,14 +172,7 @@ export function RecordPicker({ legend, name, value, onChange, records }) {
   );
 }
 
-/**
- * Eine Datei annehmen: Klicken oder Fallenlassen.
- *
- * Prüft Endung und Größe, bevor irgendetwas losgeschickt wird, und sagt bei
- * einem Fehlschlag die konkrete Zahl ("Die Datei ist 7,4 MB. Erlaubt sind 5.")
- * statt "ungültige Datei". Der Server prüft dasselbe noch einmal — diese
- * Prüfung hier ist Freundlichkeit, kein Schutz.
- */
+/** Prüft Endung und Größe vorab nur aus Freundlichkeit, der Schutz liegt beim Server, der dasselbe noch einmal prüft. */
 export function FileDrop({
   label,
   hint,
@@ -262,7 +237,6 @@ export function FileDrop({
             {Icon ? <Icon size={22} /> : null}
             <span className="t-mono break-all text-sm">{file.name}</span>
             <span className="t-label">
-              {/* Unter einem Kilobyte stand hier vorher „0 KB". */}
               {file.size < 1024
                 ? `${file.size} B`
                 : file.size < 1024 * 100
@@ -300,10 +274,7 @@ export function FileDrop({
         </p>
       ) : null}
 
-      {/* Bedient wird der Knopf darüber, nicht dieses Feld: es ist `sr-only`
-          und aus der Tab-Reihenfolge genommen. Ohne `aria-hidden` blieb es
-          trotzdem im Accessibility-Baum stehen — als Dateifeld ohne jede
-          Beschriftung, was axe zu Recht als Verstoß meldet. */}
+      {/* `aria-hidden`, weil das Feld sonst als unbeschriftetes Dateifeld im Accessibility-Baum steht, obwohl der Knopf darüber es bedient. */}
       <input
         ref={inputRef}
         type="file"
@@ -323,10 +294,7 @@ const TONES = {
   info: { edge: "border-ink", fg: "text-ink-soft", Icon: IconAlert, word: "Note" },
 };
 
-/**
- * Feedback on the sheet. Colour never carries the meaning alone: the tone word
- * and the drawn mark say it too.
- */
+/** Colour never carries the meaning alone, the tone word and the drawn mark say it too. */
 export function Note({ tone = "info", children, className = "" }) {
   const { edge, fg, Icon, word } = TONES[tone] ?? TONES.info;
   return (

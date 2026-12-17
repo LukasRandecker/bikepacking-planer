@@ -22,19 +22,10 @@ const MODES = ['SOLO', 'GROUP'];
 const MAX_NAME = 120;
 const MAX_DESCRIPTION = 1000;
 
-// Cover-Bilder sind eigene Uploads (`/images/...`) oder die mitgelieferten
-// Blattbilder der Demo-Touren (`/IMG/...`). Fremde URLs kommen nicht auf die
-// Startseite, und `..` ist verboten: `/images/../../.env` passte sonst auf das
-// Muster, weil Punkt und Schrägstrich beide erlaubte Zeichen sind.
+// Nur eigene Uploads oder Demo-Blattbilder, und `..` ist verboten, weil `/images/../../.env` sonst aufs Muster passte.
 const COVER_PATTERN = /^\/(IMG|images)\/(?!.*\.\.)[A-Za-z0-9._/-]+\.(jpe?g|png|webp|avif|jfif)$/i;
 
-/**
- * Prüft und filtert die Felder einer Tour.
- *
- * Gibt nur zurück, was gesetzt werden darf — `req.body` wandert nie
- * unbesehen in die Datenbank. Sonst setzt sich der Client sein eigenes
- * `Public`, `Owner` oder `Distance`.
- */
+/** Gibt nur erlaubte Felder zurück, sonst setzt sich der Client sein eigenes `Public`, `Owner` oder `Distance`. */
 function validateTour(body, { partial = false } = {}) {
   const errors = [];
   const value = {};
@@ -118,15 +109,7 @@ function validateTour(body, { partial = false } = {}) {
   return { errors, value };
 }
 
-/**
- * Löscht eine hochgeladene Datei, sofern keine Tour sie mehr braucht.
- *
- * `stillUsed` ist die Bedingung, unter der eine andere Tour dieselbe Datei
- * referenziert — erst wenn niemand mehr darauf zeigt, verschwindet sie von der
- * Platte. Schlägt das Löschen fehl, ist das kein Grund, die Anfrage scheitern
- * zu lassen: die Tour ist dann trotzdem weg, es liegt nur eine Datei zu viel
- * herum.
- */
+/** Löscht die Datei erst, wenn keine Tour sie mehr nutzt, und lässt die Anfrage bei einem Fehler nicht scheitern, weil dann nur eine Datei zu viel herumliegt. */
 async function dropIfUnused(dir, fileName, stillUsed) {
   if (!fileName) return;
 
@@ -142,7 +125,6 @@ async function dropIfUnused(dir, fileName, stillUsed) {
   }
 }
 
-/** Lädt eine Tour und stellt sicher, dass sie dem Anfragenden gehört. */
 async function ownTour(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
     res.status(400).json({ message: 'Invalid tour id.' });
@@ -155,8 +137,7 @@ async function ownTour(req, res) {
     return null;
   }
 
-  // Gleiche Antwort für "gibt es nicht" und "gehört dir nicht": wer fremde
-  // Ids durchprobiert, soll daraus nicht lesen können, welche existieren.
+  // Gleiche Antwort für "gibt es nicht" und "gehört dir nicht", damit niemand durch Probieren erfährt, welche Ids existieren.
   if (String(tour.Owner) !== req.user.id) {
     res.status(404).json({ message: 'Tour not found' });
     return null;
@@ -165,7 +146,6 @@ async function ownTour(req, res) {
   return tour;
 }
 
-/** Die Packliste einer Tour, ausgeschrieben. */
 async function loadPacklist(itemlistId) {
   if (!itemlistId) return null;
 
@@ -419,11 +399,7 @@ router.put('/:id', verifyToken, async (req, res) => {
     delete value.Owner;
     delete value.Author;
 
-    // Sichtbarkeit ist kein gewoehnliches Feld: sie geht ausschliesslich ueber
-    // PUT /tours/:id/publish, weil nur dort geprueft wird, ob die Tour Track,
-    // Cover und eine gefuellte Packliste hat. Ohne diese Zeile liess sich der
-    // Gate mit `{"Public": true}` schlicht umgehen — die Tour stand danach mit
-    // leerer Kachel im oeffentlichen Index.
+    // Sichtbarkeit nur über PUT /tours/:id/publish, weil nur dort Track, Cover und Packliste geprüft werden.
     delete value.Public;
 
     Object.assign(tour, value);
@@ -461,8 +437,7 @@ router.put('/:id/publish', verifyToken, async (req, res) => {
     }
 
     if (req.body.Public) {
-      // Was eine Kachel im Index mindestens zeigen muss: eine Linie auf der
-      // Karte, ein Bild und eine Liste, die tatsächlich etwas enthält.
+      // Mindestens Linie, Bild und eine nicht leere Packliste, damit die Kachel im Index etwas zeigt.
       const missing = [];
       if (!tour.GPX_file) missing.push('a GPX track');
       if (!tour.Cover) missing.push('a cover photo');
@@ -514,9 +489,7 @@ router.delete('/:id', verifyToken, async (req, res) => {
     await tour.deleteOne();
     await User.findByIdAndUpdate(req.user.id, { $pull: { tours: tour._id } });
 
-    // Die Packliste bleibt: sie steht für sich, hängt am Konto und kann an
-    // einer anderen Tour weiterverwendet werden. Die hochgeladenen Dateien
-    // dagegen gehörten nur dieser Tour — sofern sie keine andere mehr nutzt.
+    // Die Packliste bleibt, weil sie am Konto hängt, die Dateien gehen mit, sofern keine andere Tour sie nutzt.
     await Promise.all([
       dropIfUnused(GPX_DIR, GPX_file, { GPX_file }),
       Cover && Cover.startsWith('/images/bikepacking/')
@@ -530,14 +503,9 @@ router.delete('/:id', verifyToken, async (req, res) => {
   }
 });
 
-/*
- * Entfallen: POST /tours/find. Die Route suchte eine Tour über ihre Felder,
- * um nach dem Anlegen an die Id zu kommen — POST /tours gibt die Tour jetzt
- * samt Id zurück, und die Suche hätte fremde Touren gefunden.
- */
+/* POST /tours/find ist bewusst entfallen, weil die Suche fremde Touren gefunden hätte. */
 
 module.exports = router;
 
-// Das Konto-Loeschen in users.js raeumt dieselben Dateien weg und soll dafuer
-// nicht seine eigene Kopie dieser Logik mitbringen.
+// Exportiert, damit das Konto-Löschen in users.js keine eigene Kopie dieser Logik braucht.
 module.exports.dropIfUnused = dropIfUnused;

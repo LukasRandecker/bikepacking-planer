@@ -17,8 +17,7 @@ const storage = multer.diskStorage({
     cb(null, GPX_DIR);
   },
   filename: (req, file, cb) => {
-    // Nie der Name des Clients: der wäre ein Pfad (`../../app.js`) und würde
-    // fremde Uploads gleichen Namens überschreiben.
+    // Nie der Name des Clients, weil der ein Pfad wäre und gleichnamige Uploads überschreiben würde.
     const name = storageName(file.originalname, ALLOWED);
     if (!name) return cb(new Error("Only .gpx files are accepted."));
     cb(null, name);
@@ -37,7 +36,6 @@ const upload = multer({
   }
 });
 
-/** Liest eine GPX-Datei und rechnet Distanz und Höhenmeter aus. */
 function parseGpx(filePath, fileName) {
   const gpxData = fs.readFileSync(filePath, "utf8");
   const xml = new DOMParser().parseFromString(gpxData, "text/xml");
@@ -101,8 +99,7 @@ function bikepackingUpload(app) {
     });
   });
 
-  // Lesen darf jeder — Touren sind öffentlich. Der Dateiname aus der Adresse
-  // wird aber nie direkt zu einem Pfad zusammengesetzt.
+  // Lesen darf jeder, aber der Dateiname aus der Adresse wird nie direkt zum Pfad.
   app.get("/bikepacking/loadGpx/:fileName", (req, res) => {
     const filePath = resolveInside(GPX_DIR, req.params.fileName);
     if (!filePath || !filePath.toLowerCase().endsWith(".gpx")) {

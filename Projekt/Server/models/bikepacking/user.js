@@ -10,14 +10,7 @@ const userSchema = new mongoose.Schema({
     maxlength: 32
   },
 
-  /**
-   * Der bcrypt-Hash, nie das Passwort.
-   *
-   * `select: false` heißt: das Feld kommt bei keiner Abfrage mit, solange es
-   * nicht ausdrücklich angefordert wird (`.select('+pw')`). Damit kann es
-   * nicht mehr aus Versehen in einer Antwort landen — genau das ist vorher
-   * über `GET /users` passiert.
-   */
+  /** `select: false`, damit der bcrypt-Hash bei keiner Abfrage versehentlich mitkommt. */
   pw: {
     type: String,
     required: true,
@@ -39,8 +32,7 @@ const userSchema = new mongoose.Schema({
   }]
 }, { timestamps: false });
 
-// Zweiter Riegel: selbst wenn ein Dokument mit `pw` serialisiert wird, fällt
-// das Feld beim Verwandeln in JSON raus.
+// Zweiter Riegel: `pw` fällt auch beim Serialisieren nach JSON heraus.
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.pw;

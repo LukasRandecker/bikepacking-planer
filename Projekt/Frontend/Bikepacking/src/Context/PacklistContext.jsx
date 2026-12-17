@@ -2,10 +2,7 @@ import { useState, useCallback } from "react";
 
 import { SetupItemsContext } from "./SetupItemsContext.jsx";
 
-/**
- * Haelt die Packliste des Tourblatts. Das Context-Objekt selbst liegt in
- * `SetupItemsContext.jsx` — diese Datei exportiert nur den Provider.
- */
+/** Das Context-Objekt liegt in `SetupItemsContext.jsx`, diese Datei exportiert nur den Provider. */
 export const SetupItemsProvider = ({ children }) => {
   const [itemsByCategory, setItemsByCategory] = useState({});
   const [activeSetupId, setActiveSetupId] = useState("");
@@ -28,7 +25,6 @@ export const SetupItemsProvider = ({ children }) => {
 }, []);
 
 
-// einzelnes Item aktualisieren
 const updateItem = useCallback((category, itemId, updates) => {
   setItemsByCategory((prev) => {
     const updated = {
@@ -45,7 +41,6 @@ const updateItem = useCallback((category, itemId, updates) => {
 
 
 
-// ein einzelnes Item hinzufügen + SessionStorage
 const addItem = useCallback((category, newItem) => {
   setItemsByCategory((prev) => {
     const updated = {
@@ -57,7 +52,6 @@ const addItem = useCallback((category, newItem) => {
     return updated;
   });
 
-  // SessionStorage 
   try {
     const stored = sessionStorage.getItem("addedItems");
     const addedItems = stored ? JSON.parse(stored) : [];
@@ -72,7 +66,6 @@ const addItem = useCallback((category, newItem) => {
 }, [recalculateTotals]);
 
 
-// einzelnes Item löschen
 const removeItem = useCallback((category, itemId) => {
   setItemsByCategory((prev) => {
     const updated = {
@@ -86,13 +79,7 @@ const removeItem = useCallback((category, itemId) => {
 }, [recalculateTotals]);
 
 
-  /**
-   * Zurück auf eine leere Packliste.
-   *
-   * Nur die Anzeige — ein gespeichertes Setup bleibt auf dem Konto. Die
-   * aktive Setup-Id fällt mit weg, damit das nächste Speichern nach einem
-   * Namen fragt statt das alte Setup zu überschreiben.
-   */
+  /** Leert nur die Anzeige und vergisst die aktive Setup-Id, damit das nächste Speichern nach einem Namen fragt statt das alte Setup zu überschreiben. */
   const clearSetup = useCallback(() => {
     setItemsByCategory({});
     setActiveSetupId("");
@@ -105,10 +92,9 @@ const removeItem = useCallback((category, itemId) => {
     }
   }, []);
 
-  // Setup setzen
   const setSetupItems = useCallback((groupedItems, setupId = "") => {
-    setItemsByCategory(groupedItems); // itemsByCategory komplett überschreiben
-    setActiveSetupId(setupId); // aktive Setup-ID setzen
+    setItemsByCategory(groupedItems);
+    setActiveSetupId(setupId);
     recalculateTotals(groupedItems);
   }, [recalculateTotals]);
 
@@ -119,17 +105,16 @@ const removeItem = useCallback((category, itemId) => {
       value={{
         itemsByCategory,
         activeSetupId,
-        setActiveSetupId, // nur für direkte Änderung der ID
+        setActiveSetupId,
 
         totalPrice, 
         totalWeight,
 
-        // Actions
-        updateItem, // Einzelitem aktualisieren
-        removeItem, // Einzelitem löschen
+        updateItem,
+        removeItem,
         setSetupItems,
-        addItem, // Einzelitem hinzufügen
-        clearSetup, // Blatt leeren, ohne serverseitig zu löschen
+        addItem,
+        clearSetup,
       }}
     >
       {children}

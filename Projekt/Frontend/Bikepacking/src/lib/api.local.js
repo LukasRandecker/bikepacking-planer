@@ -3,26 +3,7 @@ import { AxiosError } from "axios";
 import { parseGpxFile, parseGpxText } from "./gpx.js";
 import { DEMO_TOURS, DEMO_TOUR_NOTE } from "./demoData.js";
 
-/**
- * Der Server, wenn es keinen gibt.
- *
- * Axios laesst sich einen eigenen `adapter` geben — eine Funktion, die
- * anstelle eines HTTP-Requests selbst entscheidet, was zurueckkommt. Fuer die
- * aufrufenden Komponenten ist das von einer echten Antwort nicht zu
- * unterscheiden, und genau darum aendert sich im Demo-Modus an keiner der 29
- * Aufrufstellen eine Zeile.
- *
- * Was hier laeuft, laeuft wirklich: GPX wird gelesen und gerechnet, der
- * 500-Eintraege-Katalog wird durchsucht, gefiltert und seitenweise geliefert,
- * Packlisten summieren Gewicht und Preis. Was einen Server braucht — Konten,
- * dauerhaftes Speichern, Datei-Uploads — antwortet mit einer klaren Meldung
- * statt zu krachen. Die zugehoerigen Knoepfe sind im Demo-Modus ohnehin nicht
- * da (siehe `DEMO` in `demo.js`); diese Antworten sind das Netz darunter.
- *
- * Der Zustand liegt im Speicher und stirbt mit dem Tab. Kein localStorage,
- * kein IndexedDB — nichts an dieser Demo hinterlaesst etwas auf dem Geraet,
- * und der Streifen oben auf der Seite sagt genau das zu.
- */
+/** Ein eigener Axios-`adapter` beantwortet die Aufrufe im Browser, damit sich an keiner Aufrufstelle etwas aendert, und der Zustand lebt nur im Speicher, damit die Demo nichts auf dem Geraet hinterlaesst. */
 
 // Dieselben sechs Kategorien wie in `Server/routes/bikepacking/items.js`.
 const CATEGORIES = [
@@ -42,19 +23,15 @@ const MAX_KEYWORDS = 300;
 const MAX_LINK = 500;
 const MAX_LIST_ITEMS = 300;
 
-/** Wem im Demo-Modus die selbst angelegten Eintraege gehoeren. */
 const VISITOR = "demo-visitor";
 
 const NO_ACCOUNT =
   "This build runs in your browser and has no account or database. " +
   "Planning, the catalogue and the PDF export work; keeping things does not.";
 
-// ---------------------------------------------------------------- Zustand --
-
 let counter = 0;
 const nextId = (prefix) => `${prefix}-${String(++counter).padStart(4, "0")}`;
 
-/** Selbst angelegte und geforkte Items. */
 const extraItems = [];
 
 /** Packlisten, `_id` -> `{ _id, Name, items, demo }`. */
@@ -66,7 +43,7 @@ const trackCache = new Map();
 
 const asset = (path) => `${import.meta.env.BASE_URL}${path}`.replace(/\/{2,}/g, "/");
 
-/** Der Grundkatalog. Eine Datei, kein Datenbankaufruf — 500 Zeilen, 138 KB. */
+/** Der Grundkatalog als Datei statt Datenbankaufruf. */
 function loadCatalog() {
   catalogRequest ??= fetch(asset("catalog.json"))
     .then((res) => {
@@ -75,9 +52,7 @@ function loadCatalog() {
     })
     .then((rows) =>
       rows.map((row, i) => ({
-        // Der Katalog bringt keine Ids mit — die Datenbank vergibt sie sonst.
-        // Hier sind sie ableitbar und stabil, damit dieselbe Zeile ueber einen
-        // Neuladevorgang hinweg dasselbe Item bleibt.
+        // Abgeleitete stabile Ids, damit dieselbe Zeile ueber ein Neuladen hinweg dasselbe Item bleibt.
         _id: `cat-${String(i + 1).padStart(4, "0")}`,
         Categorie: row.Categorie || "Other",
         IMG: row.IMG || "",
@@ -100,11 +75,7 @@ function loadCatalog() {
   return catalogRequest;
 }
 
-/**
- * Eine Beispieldatei aus `public/demo/` lesen und durch dieselbe Rechnung
- * schicken wie einen Upload. Das Ergebnis wird gemerkt: der Index fragt beide
- * Tracks ab, die Tourseite gleich danach noch einmal.
- */
+/** Liest eine Beispieldatei durch dieselbe Rechnung wie ein Upload und merkt sich das Ergebnis, weil Index und Tourseite kurz nacheinander fragen. */
 function loadTrack(fileName) {
   if (!trackCache.has(fileName)) {
     const request = fetch(asset(`demo/${fileName}`))
@@ -121,13 +92,7 @@ function loadTrack(fileName) {
   return trackCache.get(fileName);
 }
 
-/**
- * Die Beispieltouren, einmal aufgebaut.
- *
- * Distanz und Hoehenmeter werden aus der GPX-Datei gerechnet und nicht
- * eingetragen — eine getippte Zahl koennte von dem abweichen, was die Karte
- * daneben zeichnet.
- */
+/** Distanz und Hoehenmeter aus der GPX-Datei gerechnet statt eingetragen, damit sie zur Karte passen. */
 function loadTours() {
   toursRequest ??= (async () => {
     const catalog = await loadCatalog();
@@ -147,8 +112,7 @@ function loadTours() {
           _id: listId,
           Name: spec.packlistName,
           items: items.map((item) => item._id),
-          // Gehoert der Demo, nicht dem Besucher: taucht deshalb nicht unter
-          // "meinen" Setups auf.
+          // Gehoert der Demo, nicht dem Besucher, und taucht deshalb nicht unter "meinen" Setups auf.
           demo: true,
         });
 
@@ -163,8 +127,7 @@ function loadTours() {
           Mode: spec.Mode,
           GPX_file: spec.GPX_file,
           Itemlist: listId,
-          // Kein erfundener Autor und kein Titelfoto: was es nicht gibt, wird
-          // nicht behauptet.
+          // Kein erfundener Autor und kein Titelfoto, weil nicht behauptet wird, was es nicht gibt.
           Author: "",
           Cover: "",
           Description: DEMO_TOUR_NOTE,
@@ -185,8 +148,6 @@ function loadTours() {
 
 const allItems = async () => [...(await loadCatalog()), ...extraItems];
 
-// ----------------------------------------------------------------- Fehler --
-
 class DemoError extends Error {
   constructor(status, message) {
     super(message);
@@ -205,12 +166,7 @@ const noAccount = () => {
   throw new DemoError(501, NO_ACCOUNT);
 };
 
-// ----------------------------------------------------------------- Pruefung -
-
-/**
- * Wie `validateItem` auf dem Server: es entsteht ein neues Objekt aus
- * geprueften Feldern, nie eines aus dem Rumpf der Anfrage.
- */
+/** Wie `validateItem` auf dem Server ein neues Objekt aus geprueften Feldern, nie der Rumpf der Anfrage. */
 function validateItem(input, { partial = false } = {}) {
   const value = {};
 
@@ -262,9 +218,6 @@ function validateItem(input, { partial = false } = {}) {
   return value;
 }
 
-// ---------------------------------------------------------------- Handler --
-
-/** POST /upload — die Datei wird hier gelesen, nicht hochgeladen. */
 async function uploadGpx({ config }) {
   const form = config.data;
   const file = form instanceof FormData ? form.get("gpx") : null;
@@ -277,11 +230,9 @@ async function uploadGpx({ config }) {
   }
 }
 
-/** GET /loadGpx/:fileName — dieselbe Rechnung, Quelle ist `public/demo/`. */
 async function readTrack({ params }) {
   const name = String(params.fileName || "");
-  // Ein Dateiname aus einer Anfrage wird nie zu einem Pfad — dieselbe Regel
-  // wie serverseitig, auch wenn hier nur `public/` dahinterliegt.
+  // Ein Dateiname aus einer Anfrage wird nie zum Pfad, dieselbe Regel wie serverseitig.
   if (!/^[A-Za-z0-9._-]+\.gpx$/i.test(name)) bad("Invalid file name.");
 
   try {
@@ -291,7 +242,6 @@ async function readTrack({ params }) {
   }
 }
 
-/** GET /items — Suche, Filter und Seiten, wie der Server sie beantwortet. */
 async function searchItems({ query }) {
   const { q, category, source = "CATALOG" } = query;
 
@@ -325,8 +275,7 @@ async function searchItems({ query }) {
     );
   });
 
-  // Der Server sortiert `{ Itemname: 1 }`. Ein schlichter Vergleich auf dem
-  // rohen String liegt naeher daran als `localeCompare`.
+  // Schlichter Stringvergleich statt `localeCompare`, weil das dem `{ Itemname: 1 }` des Servers naeher liegt.
   matching.sort((a, b) => (a.Itemname < b.Itemname ? -1 : a.Itemname > b.Itemname ? 1 : 0));
 
   return {
@@ -337,7 +286,6 @@ async function searchItems({ query }) {
   };
 }
 
-/** GET /items/brands — fuettert die Vorschlagsliste im Anlegen-Formular. */
 async function listBrands() {
   const counts = new Map();
   (await allItems())
@@ -352,7 +300,6 @@ async function listBrands() {
     .map(([brand, count]) => ({ brand, count }));
 }
 
-/** POST /items — bleibt im Speicher, ist aber sofort ueber die Suche zu finden. */
 async function createItem({ body }) {
   const value = validateItem(body);
   const item = {
@@ -370,7 +317,6 @@ async function createItem({ body }) {
   return item;
 }
 
-/** POST /items/:id/fork — eigene Kopie eines geteilten Eintrags. */
 async function forkItem({ params, body }) {
   const source = (await allItems()).find((item) => item._id === params.id);
   if (!source) notFound("Item");
@@ -386,7 +332,7 @@ async function forkItem({ params, body }) {
   return copy;
 }
 
-/** PUT /items/:id — nur Eigenes. Katalogeintraege sind geteilte Daten. */
+/** Nur eigene Eintraege, weil Katalogeintraege geteilte Daten sind. */
 async function updateItem({ params, body }) {
   const existing = (await allItems()).find((item) => item._id === params.id);
   if (!existing) notFound("Item");
@@ -408,7 +354,6 @@ async function updateItem({ params, body }) {
   return existing;
 }
 
-/** GET /items/:id */
 async function readItem({ params }) {
   const item = (await allItems()).find((entry) => entry._id === params.id);
   if (!item) notFound("Item");
@@ -422,7 +367,6 @@ const ownList = (id) => {
   return list;
 };
 
-/** GET /itemlists/:id/items — die Liste mit ausgeschriebenen Items und Summen. */
 async function readListItems({ params }) {
   const list = ownList(params.id);
   const known = new Map((await allItems()).map((item) => [item._id, item]));
@@ -437,7 +381,7 @@ async function readListItems({ params }) {
   };
 }
 
-/** PUT /itemlists/add-item — `replaces` tauscht an Ort und Stelle (Fork). */
+/** `replaces` tauscht an Ort und Stelle, fuer den Fork. */
 async function addToList({ body }) {
   const list = ownList(body.listId);
   const item = (await allItems()).find((entry) => entry._id === body.itemId);
@@ -453,7 +397,6 @@ async function addToList({ body }) {
   return list;
 }
 
-/** DELETE /itemlists/remove-item */
 async function removeFromList({ body }) {
   const list = ownList(body.listId);
   const at = list.items.indexOf(String(body.itemId));
@@ -462,7 +405,6 @@ async function removeFromList({ body }) {
   return list;
 }
 
-/** GET /tours/feed — die Beispieltouren, zeitlich sortiert wie im Betrieb. */
 async function tourFeed({ query }) {
   const limit = Math.min(Math.max(parseInt(query.limit, 10) || 12, 1), 50);
   const order = query.order === "oldest" ? 1 : -1;
@@ -472,7 +414,6 @@ async function tourFeed({ query }) {
     .slice(0, limit);
 }
 
-/** GET /tours/:id/full — Tour samt Packliste, genau wie auf der Tourseite. */
 async function tourFull({ params }) {
   const tour = (await loadTours()).find((entry) => entry._id === params.id);
   if (!tour) notFound("Tour");
@@ -483,12 +424,7 @@ async function tourFull({ params }) {
   };
 }
 
-// ------------------------------------------------------------ Routentabelle -
-
-/**
- * `Methode + Pfad -> Handler`, in dieser Reihenfolge geprueft: der erste
- * Treffer gewinnt, feste Pfade stehen deshalb vor den mit Platzhaltern.
- */
+/** Der erste Treffer gewinnt, deshalb stehen feste Pfade vor denen mit Platzhaltern. */
 const ROUTES = [
   ["post", "/upload", uploadGpx],
   ["get", "/loadGpx/:fileName", readTrack],
@@ -503,9 +439,7 @@ const ROUTES = [
   ["put", "/itemlists/add-item", addToList],
   ["delete", "/itemlists/remove-item", removeFromList],
   ["get", "/itemlists/:id/items", readListItems],
-  // Die Demo kennt keine gespeicherten Setups: die beiden Listen im Speicher
-  // gehoeren den Beispieltouren, nicht dem Besucher. Steht vor `/:id`, sonst
-  // sucht der Router eine Liste namens "mine".
+  // Leer, weil die Listen im Speicher den Beispieltouren gehoeren, und vor `/:id`, sonst sucht der Router eine Liste namens "mine".
   ["get", "/itemlists/mine", async () => []],
   ["get", "/itemlists/:id", async ({ params }) => ownList(params.id)],
   ["put", "/itemlists/:id", noAccount],
@@ -538,7 +472,6 @@ const ROUTES = [
   ["delete", "/users/me", noAccount],
 ];
 
-/** `/items/:id/fork` gegen `/items/cat-0001/fork` — Segment fuer Segment. */
 function match(pattern, path) {
   const a = pattern.split("/");
   const b = path.split("/");
@@ -548,8 +481,7 @@ function match(pattern, path) {
   for (let i = 0; i < a.length; i++) {
     if (a[i].startsWith(":")) {
       if (!b[i]) return null;
-      // Ein halbes Prozentzeichen im Pfad laesst `decodeURIComponent` werfen —
-      // das waere ein 500 statt der 400, die der Handler daraus macht.
+      // Ein halbes Prozentzeichen laesst `decodeURIComponent` werfen, und das waere ein 500 statt einer 400.
       try {
         params[a[i].slice(1)] = decodeURIComponent(b[i]);
       } catch {
@@ -574,13 +506,7 @@ function readBody(config) {
   }
 }
 
-// ------------------------------------------------------------------ Adapter -
-
-/**
- * Was Axios erwartet: bei Erfolg ein Antwortobjekt, im Fehlerfall ein
- * `AxiosError` mit `response.data.message` — sonst greift `errorMessage()` in
- * `api.js` nicht mehr und jede Fehlermeldung der App waere leer.
- */
+/** Fehler als `AxiosError` mit `response.data.message`, weil `errorMessage()` in `api.js` sonst leere Meldungen liefert. */
 export default async function localAdapter(config) {
   const method = String(config.method || "get").toLowerCase();
   const path =

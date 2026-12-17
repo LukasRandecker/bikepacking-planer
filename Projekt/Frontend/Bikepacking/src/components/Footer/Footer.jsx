@@ -5,11 +5,7 @@ import { DEMO } from "../../lib/demo.js";
 
 const YEAR = new Date().getFullYear();
 
-/**
- * The sheet's title block. It used to be a photograph under a black wash; a
- * drawing sheet ends in ruled fields instead, and the fields nobody has filled
- * in yet are hatched out rather than linked to pages that do not exist.
- */
+/** Unfilled fields are hatched out instead of linking to pages that do not exist. */
 function Footer() {
   return (
     <footer className="sheet-pad border-t border-ink bg-field">

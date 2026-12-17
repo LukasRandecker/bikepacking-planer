@@ -1,33 +1,11 @@
-/**
- * GPX lesen — im Browser statt auf dem Server.
- *
- * Portierung von `parseGpx` aus `Projekt/Server/GPX_Upload.js`. Zwei Zeilen
- * Umgebung aendern sich, die Rechnung keine:
- *
- *   `fs.readFileSync(path, "utf8")`  wird zu  `await file.text()`
- *   `@xmldom/xmldom`                 wird zum nativen `DOMParser`
- *
- * Die Haversine-Formel, die Reihenfolge der Punkte, das Aufsummieren der
- * Anstiege und die Rundung sind Zeichen fuer Zeichen dieselben. Das ist keine
- * Kosmetik: zeigte der Demo-Modus andere Kilometer als der echte Server, waere
- * keiner der beiden Werte noch etwas wert.
- *
- * Rueckgabe deshalb auch in derselben Form: `km` und `hm` sind Strings, weil
- * `toFixed` Strings liefert und das Frontend damit weiterrechnet.
- */
+/** Portierung von `parseGpx` aus dem Server mit Zeichen fuer Zeichen derselben Rechnung, weil Demo und Server sonst verschiedene Kilometer zeigten. */
 
 /** Wie `limits.fileSize` in `GPX_Upload.js`. */
 export const MAX_GPX_BYTES = 10 * 1024 * 1024;
 
 const ALLOWED = [".gpx"];
 
-/**
- * Wie `storageName()` in `Server/uploadSafety.js`: der Name des Clients wird
- * nie uebernommen, sondern durch einen erzeugten ersetzt. Im Browser gibt es
- * kein Dateisystem, das man damit beschaedigen koennte — der Name steht
- * trotzdem in derselben Form auf dem Blatt wie beim echten Upload, sonst sieht
- * dieselbe Datei je nach Betriebsart anders aus.
- */
+/** Ersetzt den Namen des Clients wie `storageName()` im Server, damit dieselbe Datei in beiden Betriebsarten gleich aussieht. */
 function storageName(originalName) {
   const base = String(originalName || "").replace(/\\/g, "/").split("/").pop() || "";
   const safe = base
@@ -44,19 +22,10 @@ function storageName(originalName) {
   return `${stamp}-${rand}${ext}`;
 }
 
-/**
- * Der Kern, wortgleich zum Server.
- *
- * @param {string} gpxData  Inhalt der Datei
- * @param {string} fileName Name, unter dem die Datei gefuehrt wird
- */
 export function parseGpxText(gpxData, fileName) {
   const xml = new DOMParser().parseFromString(gpxData, "text/xml");
 
-  // Der native DOMParser wirft nicht, wenn die Datei kaputt ist — er gibt ein
-  // Dokument mit einem <parsererror> zurueck. Ohne diese Pruefung liefe eine
-  // umbenannte JPEG-Datei stillschweigend als Tour mit 0 km durch, statt die
-  // Meldung zu bekommen, die der Server an dieser Stelle liefert.
+  // Der native DOMParser wirft bei kaputten Dateien nicht, sondern liefert ein <parsererror>, und ohne diese Pruefung liefe eine JPEG als Tour mit 0 km durch.
   if (xml.getElementsByTagName("parsererror").length > 0) {
     throw new Error("That file could not be read as GPX.");
   }
@@ -97,13 +66,7 @@ export function parseGpxText(gpxData, fileName) {
   };
 }
 
-/**
- * Eine Datei aus einem `<input type="file">` lesen.
- *
- * Endung und Groesse prueft im Normalbetrieb multer auf dem Server. Ohne
- * Server prueft sie sonst niemand — deshalb stehen beide Grenzen hier noch
- * einmal, mit denselben Meldungen.
- */
+/** Prueft Endung und Groesse hier noch einmal, weil das sonst multer auf dem Server tut. */
 export async function parseGpxFile(file) {
   if (!file) {
     const err = new Error("No GPX file uploaded.");

@@ -1,19 +1,7 @@
 import { IconLink } from "../ui/Icons.jsx";
 import { API_SPEC_URL, REPO_URL } from "../../lib/demo.js";
 
-/**
- * Der Demo-Streifen.
- *
- * Auf der Portfolio-Seite steht bei diesem Projekt "Full-Stack · React,
- * Express, MongoDB". Wer hier die Entwicklerwerkzeuge aufmacht und null
- * Netzwerkanfragen sieht, haelt das Backend fuer eine Behauptung — und das
- * waere schlechter als gar kein Link. Also steht es auf der Seite, sichtbar
- * und auf jeder Route, nicht in einem Aufklapper.
- *
- * Die beiden Links sind der Beleg: der Server-Code und die
- * OpenAPI-Beschreibung seiner 22 Routen, erzeugt aus denselben Kommentaren,
- * aus denen der laufende Server seine Swagger-Oberflaeche baut.
- */
+/** Sichtbar auf jeder Route, weil eine Demo ohne Netzwerkanfragen das Backend sonst wie eine Behauptung aussehen laesst. */
 export default function DemoNotice() {
   return (
     <aside

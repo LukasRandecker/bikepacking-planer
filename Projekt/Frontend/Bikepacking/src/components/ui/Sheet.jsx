@@ -2,16 +2,6 @@ import { useState } from "react";
 
 import NoImage from "../../assets/NoImage.jpg";
 
-/**
- * The parts a drawing sheet is made of. Cells abut and share hairline edges;
- * nothing floats, nothing is shadowed, nothing has a corner radius.
- */
-
-/**
- * A section's heading with its metadata pinned to the far edge, the way a
- * drawing labels a view. The heading carries itself; the mono text beside it is
- * data about the view, not a decorative kicker above it.
- */
 export function SectionHead({ as = "h2", title, meta, action, className = "" }) {
   const Tag = as;
   return (
@@ -27,7 +17,6 @@ export function SectionHead({ as = "h2", title, meta, action, className = "" }) 
   );
 }
 
-/** A title-block cell: the field name above, the measured value below. */
 export function Datum({ label, value, unit, tone = "ink", size = "md" }) {
   const fg =
     tone === "clay"
@@ -55,10 +44,6 @@ export function Datum({ label, value, unit, tone = "ink", size = "md" }) {
   );
 }
 
-/**
- * A quantity drawn to scale beside its figure. Reading that one tour is ten
- * times another is the point; a column of numbers alone does not deliver it.
- */
 export function MeasureBar({ value, max, tone = "clay", label }) {
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   const fill =
@@ -82,10 +67,6 @@ export function MeasureBar({ value, max, tone = "clay", label }) {
   );
 }
 
-/**
- * A photograph, locked to the module and framed like a plate in a monograph.
- * The caption is part of the plate, not a tooltip.
- */
 export function Plate({
   src,
   srcSet,
@@ -108,8 +89,7 @@ export function Plate({
       >
         <img
           src={src || NoImage}
-          // Ohne `srcSet` bekam jedes Handy die 2222px-Fassung: 263 kB fuer
-          // eine 370px breite Flaeche, und damit den langsamsten LCP der Seite.
+          // Ohne `srcSet` bekam jedes Handy die 2222px-Fassung und damit den langsamsten LCP der Seite.
           srcSet={src && srcSet ? srcSet : undefined}
           sizes={src && srcSet ? sizes : undefined}
           width={width}
@@ -132,12 +112,7 @@ export function Plate({
   );
 }
 
-/**
- * The picture of one item — or the black rectangle that stands in for it while
- * the catalogue has no photographs. Not a grey box with a question mark: the
- * slot is drawn as filled, so a row keeps its shape once real photographs
- * arrive and nothing on the sheet shifts.
- */
+/** A filled black rectangle instead of a placeholder icon, so rows keep their shape once real photographs arrive. */
 export function ItemThumb({ src, alt = "", className = "" }) {
   const [failed, setFailed] = useState(false);
   const usable = src && !failed;
@@ -164,10 +139,6 @@ export function ItemThumb({ src, alt = "", className = "" }) {
   );
 }
 
-/**
- * An empty region on a drawing is still drawn: gridded paper, the reason it is
- * empty, and the actions that fill it. Never a shrug in grey italics.
- */
 export function EmptyPlate({ title, body, actions, className = "" }) {
   return (
     <div
@@ -184,13 +155,6 @@ export function EmptyPlate({ title, body, actions, className = "" }) {
   );
 }
 
-/**
- * Wie ein Item benannt wird: der Gegenstand, dann die Marke.
- *
- * "Oberrohrtasche · Cyclite" — die Marke steht hinter dem Namen, weil sie die
- * zweite Frage beantwortet, nicht die erste. Wo keine Marke hinterlegt ist
- * (Perso, Schlüssel, Bargeld), steht auch kein Trenner.
- */
 export function ItemName({ name, brand, className = "" }) {
   return (
     <span className={`truncate ${className}`}>
@@ -205,22 +169,13 @@ export function ItemName({ name, brand, className = "" }) {
   );
 }
 
-/**
- * A region of the sheet that cannot be filled in yet, because it writes to an
- * account and there is none.
- *
- * The fields stay visible — hiding them would hide what the account is *for* —
- * but they are hatched over and taken out of the tab order, and the hatch
- * itself is the button that asks for the login. Clicking anywhere in the
- * region says why, which is what someone reaching for a field expects.
- */
+/** Fields stay visible but hatched and out of the tab order, and the hatch itself is the login button. */
 export function LockedRegion({ locked, title, body, action = "Log in", onUnlock, children }) {
   if (!locked) return children;
 
   return (
     <div className="relative">
-      {/* `inert` keeps the covered fields off the keyboard path, so Tab cannot
-          land in a form that has nowhere to save to. */}
+      {/* `inert` keeps the covered fields off the keyboard path, so Tab cannot land in a form that has nowhere to save to. */}
       <div inert={true} className="pointer-events-none opacity-40">
         {children}
       </div>
@@ -240,10 +195,6 @@ export function LockedRegion({ locked, title, body, action = "Log in", onUnlock,
   );
 }
 
-/**
- * Skeleton rows for a loading table. Hatch, not a shimmer: on a drawing sheet
- * a region whose data has not arrived is hatched out.
- */
 export function LoadingRows({ rows = 3, className = "" }) {
   return (
     <div className={`flex flex-col gap-px ${className}`} aria-hidden="true">

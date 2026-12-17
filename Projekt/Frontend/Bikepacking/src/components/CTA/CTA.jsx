@@ -2,10 +2,7 @@ import { HashLink } from "react-router-hash-link";
 import { IconArrow } from "../ui/Icons.jsx";
 import { DEMO } from "../../lib/demo.js";
 
-/**
- * Sample rows, clearly labelled as such on the sheet. Real gear names with
- * plausible figures — nothing here claims to be a user's stored data.
- */
+/** Sample rows, labelled as such, so nothing here claims to be a user's stored data. */
 const SAMPLE = [
   { name: "Tarp shelter", g: 620, eur: 189.0 },
   { name: "Sleeping bag, 0 °C", g: 890, eur: 249.0 },
@@ -20,14 +17,6 @@ const TOTAL_EUR = SAMPLE.reduce((s, r) => s + r.eur, 0);
 const nf = (n, d = 0) =>
   n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/**
- * The one reversed plate on the page: a drawing printed as a negative. Same
- * grid, same rules, same type — the ground inverts and nothing else does.
- *
- * The right column shows the schedule itself rather than a photograph of one.
- * The product's proof is that every line carries a weight; a picture cannot
- * make that argument, and the live rows can.
- */
 export default function CTA() {
   return (
     <section className="on-ink sheet-pad border-t border-ink bg-ink text-paper">

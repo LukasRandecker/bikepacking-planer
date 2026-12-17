@@ -1,29 +1,4 @@
-/**
- * Was der Demo-Modus vom Server braucht, ohne den Server.
- *
- * Zwei Dateien wandern aus `Projekt/Server/` in den `public`-Ordner des
- * Frontends. Beides passiert hier und nicht von Hand: eine Kopie, die jemand
- * einmal angelegt hat, laeuft von der Quelle weg, und dann sucht spaeter
- * jemand den Fehler im Katalog statt in der Kopie.
- *
- *   catalog.json   die 500 Katalogeintraege. Ohne Datenbank ist das die
- *                  Quelle, aus der der Item-Picker sucht. Wird bei jedem Build
- *                  neu kopiert und ist deshalb gitignored.
- *   openapi.json   die OpenAPI-Beschreibung der Server-Routen, erzeugt aus
- *                  denselben JSDoc-Kommentaren, aus denen der laufende Server
- *                  seine Swagger-Oberflaeche unter `/docs` baut. Der Demo-
- *                  Streifen verlinkt sie: ohne laufenden Server ist sie der
- *                  einzige pruefbare Beleg, dass es die API gibt.
- *
- * `swagger-jsdoc` liegt in den Abhaengigkeiten des Servers, nicht in denen des
- * Frontends. Auf einem Build-Server, der nur das Frontend installiert, ist es
- * deshalb nicht da — dann bleibt die eingecheckte `openapi.json` stehen. Wer
- * an den Server-Routen arbeitet, laesst hier lokal einmal `npm run build`
- * laufen und checkt die neue Datei mit ein.
- *
- * `Projekt/Server/` wird dabei nur gelesen. Nichts an dieser Datei schreibt
- * dorthin.
- */
+/** Kopiert catalog.json und erzeugt openapi.json aus den Server-Routen, wobei ohne `swagger-jsdoc` (wie auf einem reinen Frontend-Build-Server) die eingecheckte openapi.json stehen bleibt. */
 
 import { createRequire } from "node:module";
 import { copyFile, mkdir, writeFile } from "node:fs/promises";
@@ -53,9 +28,7 @@ async function buildOpenApi() {
     return;
   }
 
-  // Dieselbe Definition wie in `Server/swagger.js`. Ein `servers`-Eintrag auf
-  // localhost stuende in einer oeffentlichen Datei falsch; die Adresse traegt
-  // nach, wer den Server irgendwo hinstellt.
+  // Dieselbe Definition wie in `Server/swagger.js`, aber ohne `servers`-Eintrag, weil localhost in einer oeffentlichen Datei falsch waere.
   const spec = swaggerJsdoc({
     definition: {
       openapi: "3.0.0",

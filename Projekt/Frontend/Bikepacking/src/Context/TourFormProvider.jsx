@@ -3,10 +3,6 @@ import { useCallback, useState } from "react";
 import { TourFormContext } from "./TourFormContext.jsx";
 import { EMPTY } from "./tourFormEmpty.js";
 
-/**
- * Haelt das Tourblatt. Das Context-Objekt und der leere Ausgangszustand
- * liegen in `TourFormContext.jsx`.
- */
 export const TourFormProvider = ({ children }) => {
   const [tourName, setTourName] = useState(EMPTY.tourName);
   const [startDate, setStartDate] = useState(EMPTY.startDate);
@@ -28,13 +24,7 @@ export const TourFormProvider = ({ children }) => {
     if (data._id !== undefined) setActiveTourId(data._id);
   };
 
-  /**
-   * Zurück auf ein leeres Blatt.
-   *
-   * Räumt nur die Eingabe — eine bereits gespeicherte Tour bleibt auf dem
-   * Konto. `activeTourId` fällt mit weg, sonst würde das nächste Speichern
-   * die alte Tour überschreiben statt eine neue anzulegen.
-   */
+  /** Räumt nur die Eingabe und vergisst `activeTourId`, sonst würde das nächste Speichern die alte Tour überschreiben. */
   const resetTourForm = useCallback(() => {
     setTourName(EMPTY.tourName);
     setStartDate(EMPTY.startDate);

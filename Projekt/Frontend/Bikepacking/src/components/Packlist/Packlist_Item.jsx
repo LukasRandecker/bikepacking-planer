@@ -3,12 +3,7 @@ import { IconLink, IconTrash } from "../ui/Icons.jsx";
 import { ItemThumb } from "../ui/Sheet.jsx";
 import { assetUrl } from "../../lib/api.js";
 
-/**
- * One line of the schedule. On wide screens the row aligns to the column
- * headers above it and the field labels retire into screen-reader text; on
- * narrow screens the labels come back, because a bare column of numbers with
- * no headings is not a table, it is a guess.
- */
+/** On narrow screens the field labels come back, because a bare column of numbers without headings is a guess, not a table. */
 export default function Packlist_Item({
   Itemname: initialName,
   Brand,

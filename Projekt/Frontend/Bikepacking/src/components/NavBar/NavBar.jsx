@@ -10,9 +10,7 @@ import { DEMO } from "../../lib/demo.js";
 
 const SHEETS = { "/": "01 · Index", "/overview": "02 · Planner", "/user": "03 · Account" };
 
-// Ohne Server gibt es kein Konto — der Knopf und die Kontoseite verschwinden,
-// statt grau und unbenutzbar dazustehen. Ein toter Knopf laedt zum Klicken ein
-// und erklaert nichts.
+// Ohne Server verschwinden Kontoknopf und Kontoseite, statt grau dazustehen, weil ein toter Knopf nichts erklaert.
 const ACCOUNTS = !DEMO;
 
 const LINKS = [
@@ -21,11 +19,6 @@ const LINKS = [
   { to: "/overview#packlist", label: "Packlist", match: (p, h) => p === "/overview" && h === "#packlist" },
 ];
 
-/**
- * The sheet's header strip. Each item is a cell of the title block, divided by
- * hairlines; the route in view is marked by a clay rule along its top edge —
- * the drawing's own way of flagging the active view.
- */
 const NavBar = () => {
   const { user, setUser, logout } = useContext(UserContext);
   const { pathname, hash } = useLocation();
@@ -53,8 +46,7 @@ const NavBar = () => {
     };
   }, [menuOpen]);
 
-  // Ausloggen heisst: der Server loescht das Cookie. Ein lokales Vergessen
-  // wuerde die Sitzung offen lassen.
+  // Ausloggen loescht der Server, weil ein lokales Vergessen die Sitzung offen liesse.
   const handleLogout = () => {
     setMenuOpen(false);
     logout();
@@ -72,8 +64,7 @@ const NavBar = () => {
           aria-label="Bikepacking — home"
         >
           <Mark size={22} />
-          {/* Below ~360px the wordmark and the two controls cannot share the
-              bar without overflowing; the mark carries it alone there. */}
+          {/* Below ~360px the wordmark and both controls overflow the bar, so the mark carries it alone. */}
           <span className="t-h3 hidden min-[360px]:block">Bikepacking</span>
         </Link>
 

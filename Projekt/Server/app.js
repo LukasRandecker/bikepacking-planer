@@ -20,15 +20,7 @@ if (!process.env.TOKEN_SECRET || process.env.TOKEN_SECRET.length < 16) {
 
 const app = express();
 
-/**
- * Wer den Server ansprechen darf.
- *
- * Stand frueher fest auf dem Dev-Server (:5173) — damit kam der
- * Produktions-Build (:4173) nicht durch und lud keine einzige Tour. Die Liste
- * kommt jetzt aus `CORS_ORIGIN` (kommagetrennt); ohne die Variable gelten die
- * beiden lokalen Adressen, damit `npm run dev` und `npm run preview` ohne
- * Konfiguration laufen.
- */
+/** Erlaubte Herkunft aus `CORS_ORIGIN`, ohne die Variable die beiden lokalen Ports, damit dev und preview ohne Konfiguration laufen. */
 const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || "http://localhost:5173,http://localhost:4173")
     .split(",")
     .map((o) => o.trim())
@@ -36,29 +28,18 @@ const ALLOWED_ORIGINS = (process.env.CORS_ORIGIN || "http://localhost:5173,http:
 
 app.use(cors({
     origin: (origin, cb) => {
-        // Ohne Origin sind es Aufrufe ausserhalb des Browsers (curl, Swagger,
-        // ein <img> ohne CORS) — die brauchen keine Freigabe.
+        // Ohne Origin sind es Aufrufe ausserhalb des Browsers (curl, Swagger), die keine Freigabe brauchen.
         if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
         cb(new Error("Origin not allowed"));
     },
     credentials: true
 }));
 
-/**
- * Sicherheits-Header.
- *
- * Zwei Voreinstellungen von helmet muessen weichen, sonst bricht die App:
- * `crossOriginResourcePolicy` steht auf same-origin und wuerde dem Frontend
- * auf einem anderen Port jedes hochgeladene Bild verweigern, und die
- * Standard-CSP verbietet das Inline-Script, mit dem Swagger UI startet.
- * Die CSP gilt hier ohnehin nur fuer das, was dieser Server selbst
- * ausliefert — die Seiten kommen vom Frontend.
- */
+/** `crossOriginResourcePolicy` und die Standard-CSP von helmet weichen, weil sie dem Frontend die Uploads und Swagger UI das Inline-Script verweigern wuerden. */
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            // Uploads sind Bilder und werden als Bilder eingebunden.
             imgSrc: ["'self'", "data:"],
             scriptSrc: ["'self'"],
             styleSrc: ["'self'", "'unsafe-inline'"],
@@ -71,9 +52,7 @@ app.use(helmet({
     referrerPolicy: { policy: "no-referrer" }
 }));
 
-// Swagger UI startet ueber ein Inline-Script und braucht deshalb eine eigene,
-// etwas weitere CSP. Sie gilt nur unter /docs und ueberschreibt die obige,
-// weil sie nach ihr registriert ist.
+// Eigene CSP unter /docs, weil Swagger UI ein Inline-Script braucht, und sie greift, weil sie nach der obigen registriert ist.
 app.use('/docs', helmet.contentSecurityPolicy({
     directives: {
         defaultSrc: ["'self'"],
@@ -85,8 +64,7 @@ app.use('/docs', helmet.contentSecurityPolicy({
     }
 }));
 
-// Body Parser. Das Limit deckelt, was ein einzelner Request an JSON schicken
-// kann — Uploads laufen ueber multer und haben ihre eigenen Grenzen.
+// Das Limit deckelt JSON-Requests, Uploads laufen ueber multer mit eigenen Grenzen.
 app.use(bodyParser.urlencoded({ extended: false, limit: '100kb' }));
 app.use(bodyParser.json({ limit: '100kb' }));
 app.use(cookieParser());
@@ -94,17 +72,13 @@ app.use(cookieParser());
 // Verraet nicht mehr, dass hier Express laeuft.
 app.disable('x-powered-by');
 
-// Statische Bilder
 app.use('/images', express.static(__dirname + '/images'));
 
-// Statische GPX-Dateien
 app.use('/files/bikepacking', express.static(__dirname + '/files/bikepacking'));
 
-// DB initialisieren
-initDatabaseConnection('bikepacking') // feste DB "bikepacking"
+initDatabaseConnection('bikepacking')
     .catch(err => console.error("MongoDB connection error:", err));
 
-// Routes
 app.use('/bikepacking/tours', require('./routes/bikepacking/tours'));
 app.use('/bikepacking/itemlists', require('./routes/bikepacking/itemlists'));
 app.use('/bikepacking/items', require('./routes/bikepacking/items'));
@@ -113,28 +87,19 @@ app.use('/bikepacking/users', require('./routes/bikepacking/users'));
 bikepackingUpload(app);
 bikepackingImageUpload(app);
 
-// Default Route
 app.get('/', (req, res) => {
     res.send('Bikepacking API is running');
 });
 
-// Swagger
 const port = process.env.PORT || 3030;
 swaggerDocs(app, port);
 
-/** Was es nicht gibt, antwortet als JSON — nicht als Express-HTML-Seite. */
+/** Was es nicht gibt, antwortet als JSON statt als Express-HTML-Seite. */
 app.use((req, res) => {
     res.status(404).json({ message: "Not found" });
 });
 
-/**
- * Der letzte Halt.
- *
- * Ohne diesen Handler beantwortet Express jeden Fehler mit seiner eigenen
- * HTML-Seite — samt Stacktrace und absoluten Pfaden. Ein 413 verriet so den
- * Benutzernamen und die halbe Ordnerstruktur des Servers. Nach aussen geht
- * jetzt eine kurze Meldung, die Einzelheiten bleiben im Log.
- */
+/** Eigener Fehlerhandler, weil Express sonst eine HTML-Seite samt Stacktrace und Serverpfaden ausliefert. */
 // eslint-disable-next-line no-unused-vars -- Express erkennt den Handler an vier Argumenten
 app.use((err, req, res, next) => {
     const status = err.status || err.statusCode || 500;
@@ -154,7 +119,6 @@ app.use((err, req, res, next) => {
     res.status(status).json({ message });
 });
 
-// Server starten
 app.listen(port, () => {
     console.log(`Server listening at http://localhost:${port}`);
 });

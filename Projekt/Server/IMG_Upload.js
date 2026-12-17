@@ -35,15 +35,7 @@ const upload = multer({
   }
 });
 
-/**
- * Ist das wirklich ein Bild?
- *
- * Endung und gemeldeter MIME-Typ kommen beide vom Client und sagen nichts
- * darueber, was in der Datei steht: eine HTML-Seite als `x.png` mit
- * `image/png` deklariert kam vorher glatt durch und wurde danach unter
- * `/images/...` wieder ausgeliefert. Deshalb hier der Blick auf die ersten
- * Bytes — die kann niemand faelschen, ohne ein echtes Bild zu schicken.
- */
+/** Prueft die ersten Bytes, weil Endung und MIME-Typ vom Client kommen und eine HTML-Seite als `x.png` sonst durchkam. */
 function looksLikeImage(buffer) {
   if (buffer.length < 12) return false;
 
@@ -64,7 +56,6 @@ function looksLikeImage(buffer) {
   return false;
 }
 
-/** Liest die ersten Bytes einer Datei, ohne sie ganz einzulesen. */
 async function readHeader(filePath, bytes = 12) {
   const handle = await fs.promises.open(filePath, "r");
   try {
@@ -88,8 +79,7 @@ function bikepackingImageUpload(app) {
       }
       if (!req.file) return res.status(400).json({ message: "Keine Datei hochgeladen" });
 
-      // multer hat die Datei schon geschrieben — was kein Bild ist, fliegt
-      // wieder runter, bevor irgendwer davon erfaehrt.
+      // multer hat schon geschrieben, deshalb fliegt, was kein Bild ist, sofort wieder runter.
       try {
         if (!looksLikeImage(await readHeader(req.file.path))) {
           await fs.promises.unlink(req.file.path).catch(() => {});

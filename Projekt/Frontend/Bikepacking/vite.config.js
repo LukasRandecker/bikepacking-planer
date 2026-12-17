@@ -2,40 +2,16 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-/**
- * Die Adresse, unter der die Seite steht.
- *
- * Sie wird an vier Stellen gebraucht — `canonical`, `og:url`, `robots.txt` und
- * `sitemap.xml` — und soll deshalb genau einmal gepflegt werden. Ohne
- * `VITE_SITE_URL` gilt die Adresse des Vorschau-Servers, damit ein Build ohne
- * Konfiguration keine erfundene Domain in die Metadaten schreibt.
- */
+/** Ohne `VITE_SITE_URL` gilt die Adresse des Vorschau-Servers, damit kein Build eine erfundene Domain in die Metadaten schreibt. */
 const DEFAULT_SITE_URL = 'http://localhost:4173'
 
-/**
- * Die Routen, die es wirklich gibt — `/tour/:id` haengt an Daten und faellt raus.
- *
- * Im Demo-Modus gibt es `/user` nicht (siehe `main.jsx`): ohne Server hat die
- * Kontoseite nichts zu zeigen. Eine Adresse in der Sitemap, die ins Leere
- * fuehrt, ist genau der Fehler, den `robots.txt` und `sitemap.xml` hier
- * abstellen sollen.
- */
+/** Nur Routen, die es wirklich gibt, also ohne `/tour/:id` und im Demo-Modus ohne `/user`. */
 const routes = (demo) => (demo ? ['/', '/overview'] : ['/', '/overview', '/user'])
 
-/**
- * `sizes` des Aufmacherbilds — muss mit dem `sizes` am `<img>` in
- * SheetHero.jsx uebereinstimmen, sonst laedt der Browser zweimal.
- */
+/** Muss mit `sizes` am `<img>` in SheetHero.jsx uebereinstimmen, sonst laedt der Browser zweimal. */
 const HERO_SIZES = '(min-width: 1920px) 500px, (min-width: 1024px) 28vw, 92vw'
 
-/**
- * Traegt die Seitenadresse in `index.html` ein und legt `robots.txt` und
- * `sitemap.xml` als echte Dateien daneben.
- *
- * Ohne die beiden Dateien beantwortet die SPA jede Anfrage danach mit ihrem
- * `index.html` — ein Crawler bekam also HTML mit Status 200 statt einer 404,
- * und Lighthouse las das als kaputte robots.txt mit 48 Fehlern.
- */
+/** Legt `robots.txt` und `sitemap.xml` als echte Dateien an, weil die SPA sonst HTML mit Status 200 dafuer liefert. */
 function siteMetadata(siteUrl, demo) {
   const base = siteUrl.replace(/\/+$/, '')
   const ROUTES = routes(demo)
@@ -48,10 +24,7 @@ function siteMetadata(siteUrl, demo) {
       handler(html, ctx) {
         let out = html.replaceAll('%SITE_URL%', base)
 
-        // Das Aufmacherbild ist das LCP-Element, wird aber erst entdeckt,
-        // wenn React gerendert hat — der Browser faengt also spaet an. Der
-        // Preload nennt ihm dieselbe Auswahl wie das <img>, damit er sofort
-        // die passende Groesse zieht statt zu warten.
+        // Preload fuer das Aufmacherbild, weil es das LCP-Element ist und der Browser es sonst erst nach dem Rendern entdeckt.
         if (ctx.bundle) {
           const heroes = Object.keys(ctx.bundle)
             .filter((f) => /\/HeroIMG1(-\d+)?-[\w-]+\.webp$/.test('/' + f))
@@ -112,10 +85,8 @@ function siteMetadata(siteUrl, demo) {
   }
 }
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // '.' statt process.cwd(): Vite loest relativ zum Config-Verzeichnis auf,
-  // und die Datei bleibt damit frei von Node-Globals.
+  // '.' statt process.cwd(), damit die Datei frei von Node-Globals bleibt.
   const env = loadEnv(mode, '.', '')
   const siteUrl = env.VITE_SITE_URL || DEFAULT_SITE_URL
 

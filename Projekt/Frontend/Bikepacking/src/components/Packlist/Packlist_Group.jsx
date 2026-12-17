@@ -16,13 +16,6 @@ const nf = (n, d = 0) =>
     maximumFractionDigits: d,
   });
 
-/**
- * A category of the schedule, folded until it has something in it.
- *
- * The row carries its own weight both ways: the figure, and the bar showing
- * what share of the whole load this category is. Which bag is the heavy one is
- * the question the list exists to answer.
- */
 export default function Packlist_Group({ title, items = [], listId, totalWeight }) {
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState(null);
@@ -42,8 +35,7 @@ export default function Packlist_Group({ title, items = [], listId, totalWeight 
     setError("");
     removeItem(title, itemId);
 
-    // Ohne offenes Setup gibt es serverseitig noch keine Liste, aus der etwas
-    // entfernt werden könnte — das passiert erst beim Speichern.
+    // Ohne offenes Setup gibt es serverseitig noch keine Liste, aus der etwas entfernt werden könnte.
     if (!listId) return;
     try {
       await api.delete("/itemlists/remove-item", { data: { listId, itemId } });
@@ -52,14 +44,7 @@ export default function Packlist_Group({ title, items = [], listId, totalWeight 
     }
   };
 
-  /**
-   * Gewicht und Preis ändern.
-   *
-   * Geteilte Einträge gehören allen: wer sie für seine Liste anpasst, bekommt
-   * eine eigene Kopie, statt den Eintrag für jeden anderen zu überschreiben.
-   * Nur was man selbst beigesteuert hat, lässt sich direkt ändern — der Server
-   * sieht das genauso (409), hier wird es nur nicht erst versucht.
-   */
+  /** Geteilte Einträge werden für die eigene Liste kopiert statt für alle überschrieben, wie es der Server mit 409 ohnehin verlangt. */
   const handleUpdate = async (item, changes) => {
     setError("");
 
@@ -92,7 +77,6 @@ export default function Packlist_Group({ title, items = [], listId, totalWeight 
     }
   };
 
-  /** Ein Item aus dem Katalog auf die Liste holen. */
   const handlePick = async (item) => {
     setError("");
     addItem(title, item);

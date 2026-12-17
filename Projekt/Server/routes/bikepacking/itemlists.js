@@ -10,11 +10,7 @@ const verifyToken = require('../session/verifyToken.js');
 const MAX_NAME = 120;
 const MAX_ITEMS = 300;
 
-/**
- * Lädt die Items einer Liste in der Reihenfolge, in der sie in der Liste
- * stehen. `items` hält Ids als Strings, deshalb kein populate, sondern ein
- * $in und Nachsortieren.
- */
+/** $in mit Nachsortieren statt populate, weil `items` die Ids als Strings hält. */
 async function loadItems(list) {
   const ids = (list.items || []).filter((id) => mongoose.isValidObjectId(id));
   if (ids.length === 0) return [];
@@ -24,7 +20,6 @@ async function loadItems(list) {
   return ids.map((id) => byId.get(String(id))).filter(Boolean);
 }
 
-/** Prüft Name und Item-Ids einer Liste. */
 function validateList(body, { partial = false } = {}) {
   const errors = [];
   const value = {};
@@ -55,10 +50,7 @@ function validateList(body, { partial = false } = {}) {
   return { errors, value };
 }
 
-/**
- * Lädt eine Liste und stellt sicher, dass sie am Konto des Anfragenden hängt.
- * Listen kennen ihren Besitzer nicht selbst — die Verbindung steht am Konto.
- */
+/** Prüft die Zugehörigkeit über das Konto, weil Listen ihren Besitzer selbst nicht kennen. */
 async function ownList(userId, listId, res) {
   if (!mongoose.isValidObjectId(listId)) {
     res.status(400).json({ message: 'Invalid itemlist id.' });
@@ -78,11 +70,7 @@ async function ownList(userId, listId, res) {
   return list;
 }
 
-/**
- * Darf der Anfragende diese Liste lesen? Die eigene immer — eine fremde nur,
- * wenn sie an einer veröffentlichten Tour hängt und damit ohnehin auf der
- * Tourseite steht.
- */
+/** Die eigene Liste immer, eine fremde nur, wenn sie an einer veröffentlichten Tour hängt und damit ohnehin öffentlich ist. */
 async function mayRead(req, listId) {
   if (req.user) {
     const user = await User.findById(req.user.id);
@@ -423,8 +411,7 @@ router.delete('/:id', verifyToken, async (req, res) => {
 
     await list.deleteOne();
     await User.findByIdAndUpdate(req.user.id, { $pull: { itemlists: list._id } });
-    // Touren, die daran hingen, verlieren ihre Liste — und damit das Recht,
-    // öffentlich zu stehen.
+    // Hängende Touren verlieren ihre Liste und damit das Recht, öffentlich zu stehen.
     await Tour.updateMany({ Itemlist: list._id }, { $set: { Itemlist: null, Public: false } });
 
     res.json({ message: 'Itemlist deleted' });
@@ -433,9 +420,6 @@ router.delete('/:id', verifyToken, async (req, res) => {
   }
 });
 
-/*
- * Entfallen: GET /itemlists — lieferte jede Packliste jedes Kontos aus.
- * Die eigenen stehen unter /mine.
- */
+/* GET /itemlists ist bewusst entfallen, weil es jede Packliste jedes Kontos auslieferte. */
 
 module.exports = router;

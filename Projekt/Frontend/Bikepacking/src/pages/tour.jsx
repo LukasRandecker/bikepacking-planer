@@ -35,7 +35,6 @@ const dateLabel = (iso) => {
       });
 };
 
-/** The category order the planner uses, so both sheets read the same way. */
 const CATEGORY_ORDER = [
   "Bike and Bags",
   "Camping Gear",
@@ -45,13 +44,6 @@ const CATEGORY_ORDER = [
   "Other",
 ];
 
-/**
- * Somebody else's tour, read-only.
- *
- * Three things in one sheet, in the order they answer the question that
- * brought the reader here: where it went, what it was, and — the part the
- * platform exists for — what was on the bike.
- */
 export default function TourPage() {
   const { id } = useParams();
 
@@ -83,8 +75,7 @@ export default function TourPage() {
         setTour(data.tour);
         setPacklist(data.packlist);
 
-        // Die Karte hängt an einer zweiten Anfrage: fehlt die GPX-Datei, steht
-        // trotzdem alles andere auf dem Blatt.
+        // Die Karte hängt an einer zweiten Anfrage, damit ohne GPX-Datei trotzdem alles andere auf dem Blatt steht.
         if (data.tour?.GPX_file) {
           try {
             const gpx = await api.get(`/loadGpx/${data.tour.GPX_file}`);
@@ -211,7 +202,7 @@ export default function TourPage() {
             <p className="t-label mt-4">
               {tour.Author ? `Filed by ${tour.Author} · ` : ""}
               {dateLabel(tour.StartDate)} – {dateLabel(tour.EndDate)}
-              {/* Eine Eintagestour hat null Naechte — "0 days" waere keine Angabe. */}
+              {/* Bei einer Eintagestour entfaellt die Angabe, weil "0 days" keine waere. */}
               {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
             </p>
           </div>
@@ -268,11 +259,7 @@ export default function TourPage() {
               className="h-full w-full"
             >
               <TileLayer
-                // CARTO verlangt fuer seine Basemaps inzwischen einen
-                // API-Key: die Kacheln kamen zwar mit 200 zurueck, trugen
-                // aber quer ueber die Karte "API KEY REQUIRED". Die
-                // Standardkacheln von OpenStreetMap brauchen keinen
-                // Schluessel; entfaerbt werden sie in index.css.
+                // OpenStreetMap statt CARTO, weil CARTO inzwischen einen API-Key verlangt und sonst "API KEY REQUIRED" über die Karte schrieb.
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               />

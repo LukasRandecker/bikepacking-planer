@@ -9,8 +9,7 @@ function initDatabaseConnection() {
         process.exit(1);
     }
 
-    // Gibt das Promise zurück, damit Skripte (siehe scripts/) auf die
-    // Verbindung warten und bei einem Fehler abbrechen können.
+    // Gibt das Promise zurück, damit Skripte auf die Verbindung warten und bei Fehlern abbrechen können.
     return mongoose.connect(mongoDB)
         .then(() => console.log("MongoDB connected"));
 }

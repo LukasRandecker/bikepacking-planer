@@ -18,7 +18,6 @@ const FILTERS = ["ALL", "MTB", "GRAVEL", "ROAD", "BIKEPACKING", "RACE"];
 
 const num = (n) => Number(n || 0).toLocaleString("en-GB");
 
-/** "14 Mar 2026" — the sheet dates things, it does not relativise them. */
 const dateLabel = (iso) => {
   if (!iso) return "Undated";
   const d = new Date(iso);
@@ -38,7 +37,6 @@ const nights = (start, end) => {
   return Math.max(0, Math.round((b - a) / 86400000));
 };
 
-/** One measured row: the figure, and the same quantity drawn to scale. */
 function Row({ label, value, unit, ratio, tone }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -59,13 +57,6 @@ function Row({ label, value, unit, ratio, tone }) {
   );
 }
 
-/**
- * The index of what other people have ridden, newest departure first.
- *
- * Every tile is a link into that tour's sheet, because the point of the index
- * is not the photograph — it is the packing list behind it. The item count is
- * printed on the tile so the promise is visible before the click.
- */
 export default function TourIndex() {
   const columns = useGridColumns();
   const capacity = fullRows(columns);
@@ -95,8 +86,7 @@ export default function TourIndex() {
     };
   }, []);
 
-  // Scales stay fixed to the whole set, so a bar means the same thing in every
-  // filter — the point of drawing the quantity at all.
+  // Scales stay fixed to the whole set, so a bar means the same thing in every filter.
   const scale = useMemo(
     () => ({
       km: Math.max(1, ...tours.map((t) => t.Distance || 0)),
@@ -110,9 +100,7 @@ export default function TourIndex() {
       ? tours
       : tours.filter((t) => t.Biketype === filter || t.Type === filter);
 
-  // Angezeigt wird nur, was das Raster voll füllt: bei drei Spalten neun
-  // Kacheln, bei zwei zehn. Der Index endet damit auf einer vollen Zeile
-  // statt auf einer angebrochenen.
+  // Nur so viele Kacheln, dass das Raster auf einer vollen Zeile endet.
   const shown = matching.slice(0, capacity);
   const hidden = matching.length - shown.length;
 
@@ -169,13 +157,7 @@ export default function TourIndex() {
           const days = nights(tour.StartDate, tour.EndDate);
           return (
             <li key={tour._id} className="flex flex-col">
-              {/* Kein `outline-none` an dieser Kachel: das Utility setzt in
-                  Tailwind 4 auch `--tw-outline-style: none`, und genau die
-                  Variable liest `focus-visible:outline-2` danach aus — die
-                  Kachel bekam Ringfarbe und -breite, aber keinen Stil, also
-                  gar keinen sichtbaren Fokus. Den Ring zeichnet die globale
-                  Regel `:focus-visible` in index.css; hier wird er nur enger
-                  an die Kante gelegt. */}
+              {/* Kein `outline-none`, weil das in Tailwind 4 auch `--tw-outline-style: none` setzt und der Fokusring dann unsichtbar bleibt. */}
               <Link
                 to={`/tour/${tour._id}`}
                 className="group flex flex-1 flex-col no-underline focus-visible:-outline-offset-2"
@@ -185,8 +167,7 @@ export default function TourIndex() {
                     <img
                       src={assetUrl(tour.Cover)}
                       alt=""
-                      // Der Rahmen ist quadratisch; die Masse geben dem
-                      // Browser das Seitenverhaeltnis vor dem Laden mit.
+                      // Die Masse geben dem Browser das Seitenverhaeltnis schon vor dem Laden mit.
                       width={800}
                       height={800}
                       loading="lazy"
@@ -209,7 +190,7 @@ export default function TourIndex() {
                     </div>
                     <p className="t-label mt-1">
                       {dateLabel(tour.StartDate)}
-                      {/* Eine Eintagestour hat null Naechte — "0 days" waere keine Angabe. */}
+                      {/* Bei einer Eintagestour entfaellt die Angabe, weil "0 days" keine waere. */}
                       {days ? ` · ${days} ${days === 1 ? "day" : "days"}` : ""}
                       {tour.Author ? ` · ${tour.Author}` : ""}
                     </p>
@@ -251,8 +232,7 @@ export default function TourIndex() {
           );
         })}
 
-        {/* Reicht der Bestand nicht für eine volle Zeile, hatcht die Zeichnung
-            die Felder aus, für die sie nichts hat. */}
+        {/* Fehlende Felder bis zur vollen Zeile werden schraffiert. */}
         {Array.from({
           length: (columns - (shown.length % columns)) % columns,
         }).map((_, i) => (

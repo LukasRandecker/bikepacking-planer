@@ -12,13 +12,7 @@ import { DEMO } from "./lib/demo.js";
 import api from "./lib/api.js";
 
 function App() {
-  /**
-   * Wer eingeloggt ist, weiß der Server.
-   *
-   * Der Token liegt in einem httpOnly-Cookie, das JavaScript nicht lesen kann
-   * — genau deshalb ist es sicher. Der Client fragt beim Start einmal nach und
-   * merkt sich die Antwort; eine Id im sessionStorage wäre nur eine Behauptung.
-   */
+  /** Der Client fragt den Server einmal beim Start, weil der Token im httpOnly-Cookie für JavaScript unlesbar ist und eine Id im sessionStorage nur eine Behauptung wäre. */
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
 
@@ -33,11 +27,7 @@ function App() {
       return;
     }
 
-    // Den Token selbst kann JavaScript nicht lesen — deshalb setzt der Server
-    // beim Login zusätzlich ein sichtbares `signed_in`. Ohne dieses Cookie ist
-    // sicher niemand angemeldet, und die Frage an den Server entfällt: sie
-    // hätte nur ein 401 in die Konsole geschrieben und einen Roundtrip
-    // gekostet, den jeder anonyme Besucher bezahlt.
+    // Ohne das sichtbare `signed_in` ist sicher niemand angemeldet, und die Frage an den Server, die nur ein 401 erzeugt hätte, entfällt.
     if (!document.cookie.split("; ").some((c) => c.startsWith("signed_in="))) {
       setUser(null);
       setChecking(false);
@@ -62,16 +52,10 @@ function App() {
     };
   }, []);
 
-  /**
-   * Die eine Türsteher-Funktion der App. Wer schreibt, fragt hier vorher;
-   * wer nicht eingeloggt ist, bekommt den Dialog samt Grund statt eines
-   * Formulars, das ohnehin nichts speichern könnte.
-   */
+  /** Die eine Türsteher-Funktion, die Nicht-Eingeloggten den Dialog samt Grund zeigt statt eines Formulars, das nichts speichern könnte. */
   const requireLogin = useCallback(
     (reason) => {
-      // Im Demo-Modus gibt es keine Tuer, vor der jemand stehen koennte:
-      // planen, den Katalog durchsuchen und exportieren geht ohne Konto,
-      // und was ein Konto braeuchte, ist gar nicht erst in der Oberflaeche.
+      // Im Demo-Modus geht alles ohne Konto, und was eines bräuchte, ist gar nicht erst in der Oberfläche.
       if (DEMO || user) return true;
       setLoginReason(reason || "Log in to use this part of the sheet.");
       return false;
@@ -96,9 +80,7 @@ function App() {
   return (
     <UserContext.Provider value={value}>
       <TourFormProvider>
-        {/* Ein Klick auf eine Tour soll oben auf dem Blatt landen, nicht dort,
-            wo die vorige Seite gerade stand. Zurück stellt die alte Position
-            wieder her, und ein `#anker` in der Adresse gewinnt gegen beides. */}
+        {/* Ein Klick auf eine Tour landet oben, Zurück stellt die alte Position wieder her, und ein `#anker` gewinnt gegen beides. */}
         <ScrollRestoration />
 
         <div className="sheet-shell">

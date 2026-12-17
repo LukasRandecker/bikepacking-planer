@@ -4,13 +4,7 @@ dotenv.config();
 
 const COOKIE = 'token';
 
-/**
- * Der Token wird ausschließlich aus dem httpOnly-Cookie gelesen.
- *
- * Früher stand hier zusätzlich `req.headers['authorization']`. Das ist wieder
- * raus: ein Token, den JavaScript setzen kann, kann JavaScript auch stehlen —
- * und mit zwei Quellen gilt immer die schwächere.
- */
+/** Nur aus dem httpOnly-Cookie, weil ein Token, den JavaScript setzen kann, auch gestohlen werden kann. */
 function verifyToken(req, res, next) {
     const token = req.cookies?.[COOKIE];
     if (!token) {
@@ -21,17 +15,13 @@ function verifyToken(req, res, next) {
         if (err) {
             return res.status(401).json({ message: 'Your session has expired. Log in again.' });
         }
-        // Ab hier ist `req.user.id` die einzige Quelle dafür, wer schreibt —
-        // nie eine Id aus dem Body oder aus der Adresse.
+        // Ab hier ist `req.user.id` die einzige Quelle dafür, wer schreibt, nie eine Id aus Body oder Adresse.
         req.user = { id: decoded.id, username: decoded.username };
         next();
     });
 }
 
-/**
- * Wie verifyToken, lässt aber auch Anfragen ohne Token durch. Für Routen, die
- * eingeloggt mehr zeigen als ausgeloggt, ohne dass Ausgeloggte draußen bleiben.
- */
+/** Lässt auch Anfragen ohne Token durch, für Routen, die eingeloggt nur mehr zeigen. */
 function optionalToken(req, res, next) {
     const token = req.cookies?.[COOKIE];
     if (!token) return next();

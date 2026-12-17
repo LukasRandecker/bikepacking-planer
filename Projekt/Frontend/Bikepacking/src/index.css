@@ -1,18 +1,6 @@
 @import "tailwindcss";
 
-/* ============================================================================
-   PLANBLATT — the design system of Bikepacking.
-   A drawing sheet: sheet ground, hairline rules, a title block, a drawing
-   area, a schedule of parts. Everything sits on the module. Nothing is round.
-   ========================================================================= */
-
-/* --- Faces ---------------------------------------------------------------
-   Archivo (Omnibus-Type, OFL) carries weight 100-900 and width 62-125% in one
-   file — signage caps and running text from a single 90 KB face.
-   Martian Mono (Evil Martian, OFL) carries every measured value: grams, euros,
-   kilometres, coordinates, codes. Two families, latin subset, self-hosted.
-   Licences ship beside the files in src/assets/fonts/.
-   --------------------------------------------------------------------- */
+/* Archivo and Martian Mono (both OFL) are self-hosted as latin subsets, with their licences beside the files in src/assets/fonts/. */
 
 @font-face {
   font-family: "Archivo Var";
@@ -34,7 +22,6 @@
 }
 
 @theme {
-  /* Ground and ink — black and white is the base, nothing negotiable here. */
   --color-sheet: #ffffff;
   --color-field: #f1f0ed;
   --color-field-deep: #e6e4df;
@@ -44,13 +31,7 @@
   --color-rule: #d6d5d0;
   --color-rule-soft: #e8e7e3;
 
-  /* Earth accents, used by role and never for decoration.
-     Clay  = active, primary action, the ridden line, the measured figure —
-     now moss green, per the reference colour plate (2026-08-18 recolour).
-     Olive = confirmed, secondary series, saved state — now the earth brown
-     that clay used to carry. Token names kept so every c-btn--clay /
-     text-olive usage in components stays wired to its existing role.
-     Alarm = error only. */
+  /* Token names clay and olive survive the 2026-08-18 recolour so every existing c-btn--clay / text-olive usage keeps its role. */
   --color-clay: #606c38; /* Dark Moss Green — 5.7:1 on sheet */
   --color-clay-deep: #283618; /* Pakistan Green */
   --color-clay-light: #8fa06a; /* 6.7:1 on ink */
@@ -59,7 +40,6 @@
   --color-alarm: #8e1f14; /* 8.9:1 on sheet */
   --color-alarm-light: #d9705f; /* 5.3:1 on ink */
 
-  /* Ink-ground text */
   --color-paper: #ffffff;
   --color-paper-soft: #b5b4ae; /* 9.2:1 on ink */
   --color-rule-dark: #3a3a36;
@@ -67,7 +47,7 @@
   --font-sans: "Archivo Var", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Martian Mono Var", ui-monospace, "SFMono-Regular", monospace;
 
-  /* Radii are zero. The token exists so nothing can quietly reintroduce one. */
+  /* Radii are zero, and the token exists so nothing can quietly reintroduce one. */
   --radius-none: 0px;
 
   --ease-plot: cubic-bezier(0.16, 1, 0.3, 1);
@@ -85,13 +65,7 @@
   scrollbar-width: thin;
 }
 
-/* --- Base --------------------------------------------------------------- */
-
-/* Layered on purpose: an unlayered rule beats every rule in @layer components
-   regardless of specificity. `color: inherit` on button/input sat unlayered
-   here and silently won over every hover/variant color in the control layer
-   below — the "Log out" button's own hover text was invisible against its
-   own fill because of exactly this. */
+/* Layered on purpose, because an unlayered `color: inherit` here silently beat every hover colour in @layer components. */
 @layer base {
 
 *,
@@ -168,9 +142,6 @@ img {
 }
 
 @layer components {
-/* ============================================================================
-   LAYOUT — the sheet
-   ========================================================================= */
 
 .sheet-shell {
   max-width: var(--sheet-max);
@@ -181,8 +152,6 @@ img {
   flex-direction: column;
 }
 
-/* Above the sheet's own width the paper reads as paper: a bordered sheet
-   lying on the desk rather than a stretched background. */
 @media (min-width: 1761px) {
   .sheet-shell {
     border-inline: 1px solid var(--color-ink);
@@ -193,11 +162,6 @@ img {
   padding-inline: var(--gutter);
 }
 
-/* ============================================================================
-   TYPE
-   ========================================================================= */
-
-/* Signage caps. Wide, tight, structural — the type is a mass, not a heading. */
 .t-display {
   font-family: var(--font-sans);
   font-weight: 600;
@@ -205,9 +169,7 @@ img {
   text-transform: uppercase;
   letter-spacing: -0.03em;
   line-height: 0.92;
-  /* Below lg the headline owns the full sheet width and can run large; from lg
-     it shares the row with the plate, so the ramp flattens. nowrap is the
-     contract — the three lines are three statements, never six fragments. */
+  /* nowrap is the contract: the three lines are three statements, never six fragments. */
   font-size: clamp(1.875rem, 8.4vw, 4.5rem);
   white-space: nowrap;
 }
@@ -256,8 +218,6 @@ img {
   color: var(--color-ink-soft);
 }
 
-/* Field labels from the title block. Only ever a label for an adjacent value —
-   never an eyebrow parked above a heading. */
 .t-label {
   font-family: var(--font-mono);
   font-weight: 500;
@@ -279,7 +239,6 @@ img {
   color: var(--color-paper-soft);
 }
 
-/* Every measured value on the sheet. */
 .t-figure {
   font-family: var(--font-mono);
   font-weight: 500;
@@ -302,12 +261,6 @@ img {
   letter-spacing: 0.01em;
 }
 
-/* ============================================================================
-   MATERIALS
-   ========================================================================= */
-
-/* Faint plotting grid. Used behind empty drawing areas so a blank region
-   still reads as sheet waiting for a drawing. */
 .m-grid {
   background-image: linear-gradient(
       to right,
@@ -318,7 +271,6 @@ img {
   background-size: 24px 24px;
 }
 
-/* 45° hatch — the drawing convention for a region that carries no data. */
 .m-hatch {
   background-image: repeating-linear-gradient(
     45deg,
@@ -328,8 +280,6 @@ img {
 }
 
 
-/* A photograph enters the sheet as a plate: locked to the module, framed by a
-   hairline, captioned. It is never a backdrop and never bleeds under text. */
 .m-plate {
   position: relative;
   overflow: hidden;
@@ -350,10 +300,6 @@ img {
 .m-plate--live:focus-within img {
   filter: grayscale(0) contrast(1.02);
 }
-
-/* ============================================================================
-   CONTROLS
-   ========================================================================= */
 
 .c-btn {
   --btn-fg: var(--color-paper);
@@ -383,7 +329,6 @@ img {
     border-color var(--dur) var(--ease-plot);
 }
 
-/* The fill is plotted across, left to right — the sheet's one hover gesture. */
 .c-btn::before {
   content: "";
   position: absolute;
@@ -455,8 +400,7 @@ img {
   flex: none;
 }
 
-/* Fixed, not absolute: an off-screen absolute element still counts toward the
-   document's scroll width and hands you a phantom horizontal scrollbar. */
+/* Fixed, not absolute, because an off-screen absolute element still counts toward the scroll width. */
 .c-skip {
   position: fixed;
   top: 0.75rem;
@@ -470,7 +414,6 @@ img {
   transform: translateY(0);
 }
 
-/* Inputs are ruled fields, not boxes: the value sits on a line. */
 .c-input {
   width: 100%;
   min-height: 2.75rem;
@@ -517,8 +460,6 @@ img {
   text-transform: uppercase;
 }
 
-/* Segmented choice — radios rendered as abutting cells of one ruled strip.
-   Replaces every pill toggle and every native select in the app. */
 .c-seg {
   display: flex;
   flex-wrap: wrap;
@@ -581,11 +522,6 @@ img {
   outline-offset: -2px;
 }
 
-/* ============================================================================
-   CELLS — the title block grammar
-   Cells abut and share hairline edges. No gaps, no shadows, no corners.
-   ========================================================================= */
-
 .c-cell {
   padding: 0.875rem 1rem;
   min-width: 0;
@@ -610,8 +546,6 @@ img {
   background: var(--color-ink);
 }
 
-/* Magnitude bar — a measured quantity drawn to scale beside its figure, so
-   5167 km looks like 5167 km next to 500 km instead of merely reading larger. */
 .c-bar {
   position: relative;
   height: 3px;
@@ -635,11 +569,6 @@ img {
 .c-bar__fill--ink {
   background: var(--color-ink);
 }
-
-/* ============================================================================
-   MOTION — "plotter draw". Lines arrive by being drawn from their origin.
-   Nothing scales, nothing bounces, nothing fades in from invisible content.
-   ========================================================================= */
 
 @keyframes plot-x {
   from {
@@ -719,30 +648,18 @@ img {
 }
 }
 
-/* ============================================================================
-   LEAFLET — the map is a drawing area, so it obeys the sheet.
-   ========================================================================= */
-
 .leaflet-container {
   background: var(--color-field) !important;
   font-family: var(--font-mono) !important;
   font-size: 0.6875rem !important;
 
-  /* Leaflet legt seine Ebenen auf z-index 200 bis 700 und seine Bedienelemente
-     auf 800 bis 1000. Ohne eigenen Stapelkontext gelten diese Zahlen gegen die
-     ganze Seite — die Karte lag damit vor der klebenden Navigation (z-40) und
-     vor jedem Dialog (z-50). `isolation` sperrt alle Leaflet-Ebenen in den
-     Container ein, ohne eine einzige davon anzufassen; `z-index: 0` haelt den
-     Container selbst am unteren Ende der Seite. */
+  /* `isolation` sperrt Leaflets z-index 200 bis 1000 in den Container, weil die Karte sonst vor Navigation und Dialogen lag. */
   isolation: isolate;
   position: relative !important;
   z-index: 0 !important;
 }
 
-/* Die Karte ist eine Zeichenflaeche, kein Bild: der Untergrund wird entfaerbt,
-   damit die geplottete Linie die einzige Farbe darauf bleibt (DESIGN.md — Clay
-   ist, was aktiv und fuehrend ist, hier also die gefahrene Strecke). Die
-   Werte sind an den vorherigen hellen Kartenstil angeglichen. */
+/* Der Untergrund wird entfaerbt, damit die gefahrene Strecke die einzige Farbe auf der Karte bleibt. */
 .leaflet-tile-pane {
   filter: grayscale(1) contrast(0.92) brightness(1.06);
 }
@@ -783,10 +700,6 @@ img {
   padding: 2px 6px !important;
   letter-spacing: 0.04em;
 }
-
-/* ============================================================================
-   PRINT — the sheet was always meant to be printed.
-   ========================================================================= */
 
 @media print {
   body {

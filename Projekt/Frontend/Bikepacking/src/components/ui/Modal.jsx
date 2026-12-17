@@ -4,13 +4,7 @@ import { IconClose } from "./Icons.jsx";
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * A dialog on the sheet: an ink scrim, a white panel ruled like a title block,
- * a header strip, the body, and an action strip pinned to the bottom edge.
- *
- * Escape closes it, Tab cannot leave it, and focus returns to whatever opened
- * it — the three things the previous popups did not do.
- */
+/** Escape closes it, Tab cannot leave it, and focus returns to whatever opened it. */
 export default function Modal({
   onClose,
   title,

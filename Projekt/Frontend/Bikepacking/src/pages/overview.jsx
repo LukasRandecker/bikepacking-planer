@@ -8,10 +8,6 @@ import { UserContext } from "../Context/UserContext.jsx";
 import { DEMO } from "../lib/demo.js";
 import useDocumentTitle from "../lib/useDocumentTitle.js";
 
-/**
- * The working sheet. No photograph and no hero: the drawing area starts at the
- * fold, because everything on this page is a task.
- */
 function OverviewPage() {
   const { user } = useContext(UserContext);
   useDocumentTitle(

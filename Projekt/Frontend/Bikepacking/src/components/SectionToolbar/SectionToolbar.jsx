@@ -23,11 +23,7 @@ const nf = (n, digits = 0) =>
     maximumFractionDigits: digits,
   });
 
-/**
- * The head of a working section: what it is, what it measures, and what can be
- * done to it. Feedback lands inline on the sheet rather than in a modal —
- * "saved" is news, not an interruption that needs the screen to itself.
- */
+/** Feedback lands inline on the sheet rather than in a modal, because "saved" is news, not an interruption. */
 export default function SectionToolbar({
   mode,
   tourInfo,
@@ -60,7 +56,7 @@ export default function SectionToolbar({
   const { busy, saveTour, saveSetup, createSetup, exportPdf, itemCount } =
     useSheetActions({ tourInfo, notify });
 
-  /** Every write needs an account; the gate is one place, not six buttons. */
+  /** Every write needs an account, so the gate is one place, not six buttons. */
   const guard = (run) => () => {
     if (!requireLogin(isTour
       ? "Log in to create a tour, upload its GPX track and load it again."
@@ -73,15 +69,11 @@ export default function SectionToolbar({
     if (outcome === "needs-name") setDialog("new-setup");
   };
 
-  /**
-   * Steht auf dem Blatt überhaupt etwas? Ein leeres Blatt zu leeren ist keine
-   * Frage wert — dann läuft der Knopf ohne Rückfrage durch.
-   */
+  /** Ein leeres Blatt wird ohne Rückfrage geleert. */
   const hasContent = isTour
     ? Boolean(tourName || startDate || endDate || activeTourId || tourInfo?.gpxFileName)
     : itemCount > 0;
 
-  /** Leert nur die Anzeige. Gespeichertes bleibt auf dem Konto. */
   const startFresh = () => {
     if (isTour) {
       resetTourForm();
@@ -105,12 +97,7 @@ export default function SectionToolbar({
     </Button>
   );
 
-  /**
-   * Laden und Speichern setzen ein Konto voraus, das es im Demo-Modus nicht
-   * gibt. Sie verschwinden, statt grau dazustehen: ein toter Knopf laedt zum
-   * Draufklicken ein und erklaert nichts. Was bleibt, arbeitet echt — der
-   * Track wird wirklich gelesen, das PDF wirklich erzeugt.
-   */
+  /** Im Demo-Modus verschwinden Laden und Speichern, statt grau dazustehen, weil ein toter Knopf nichts erklärt. */
   const actions = isTour ? (
     <>
       {newButton}

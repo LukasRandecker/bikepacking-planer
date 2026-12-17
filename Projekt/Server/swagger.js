@@ -26,10 +26,8 @@ function swaggerDocs(app, port) {
 
   const swaggerSpec = swaggerJsdoc(options);
 
-  // Swagger UI
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-  // JSON Dokumentation
   app.get('/docs.json', (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     res.send(swaggerSpec);

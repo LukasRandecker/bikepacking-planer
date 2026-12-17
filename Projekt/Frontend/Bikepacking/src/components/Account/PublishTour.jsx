@@ -17,19 +17,11 @@ const listOut = (parts) =>
     ? parts.join("")
     : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 
-/**
- * Der Beitrag zu einer Tour: das, was auf der Kachel im Index steht.
- *
- * Beides — Track und Cover — wird hier hochgeladen, nicht ausgewählt: ein
- * Beitrag zeigt die eigene Fahrt, und ein Vorrat an Bildern, aus dem alle
- * dieselben fünf Kacheln nehmen, wäre das Gegenteil davon. Strecke und
- * Höhenmeter tippt niemand ein; sie werden aus der GPX-Datei gelesen.
- */
+/** Track und Cover werden hochgeladen statt ausgewählt, weil ein Beitrag die eigene Fahrt zeigt. */
 export default function PublishTour({ tour, packlists, onClose, onSaved }) {
   const [description, setDescription] = useState(tour.Description || "");
   const [itemlist, setItemlist] = useState(tour.Itemlist ? String(tour.Itemlist) : "");
 
-  // Track: entweder der bereits gespeicherte, oder ein frisch hochgeladener.
   const [track, setTrack] = useState(
     tour.GPX_file
       ? { fileName: tour.GPX_file, km: tour.Distance, hm: tour.Elevation }
@@ -60,7 +52,6 @@ export default function PublishTour({ tour, packlists, onClose, onSaved }) {
     []
   );
 
-  /** Lädt den Track hoch und liest Strecke und Höhenmeter direkt daraus. */
   const uploadTrack = async (file) => {
     setGpxError("");
     setGpxBusy(true);

@@ -1,29 +1,4 @@
-/**
- * Was im Demo-Modus auf dem Blatt steht.
- *
- * Zwei Beispieltouren, damit ein Besucher ohne eigene GPX-Datei nicht vor
- * einer leeren Karte sitzt. Beide sind ausdruecklich als Beispiel gekennzeich-
- * net — sie geben sich nicht als gefahrene Touren eines Kontos aus, tragen
- * keinen Autor und kein Titelfoto.
- *
- * Was daran echt ist und was nicht, gehoert nebeneinander:
- *
- *   echt   die Strecke. Beide `.gpx` sind mit BRouter ueber
- *          OpenStreetMap-Daten gerechnet (ODbL) und tragen SRTM-Hoehen. Sie
- *          folgen wirklichen Strassen ueber wirkliches Gelaende.
- *   echt   Distanz und Hoehenmeter. Die stehen nirgends in dieser Datei —
- *          `api.local.js` liest sie beim Aufruf aus dem Track, mit derselben
- *          Rechnung wie der Server. Eine getippte Zahl koennte davon abweichen.
- *   echt   die Packliste. Nur Namen aus `Server/data/catalog.json`, mit den
- *          Gewichten und Preisen, die dort stehen (siehe CLAUDE.md zu deren
- *          Herkunft).
- *   Beispiel  Zeitraum, Radtyp und Schlafaufbau. Plausibel gewaehlt, damit das
- *          Titelfeld nicht leer bleibt — so wie die Beispielzeilen im CTA.
- *
- * Kein Titelfoto: es gibt keine Aufnahme dieser Strecken, und ein beliebiges
- * Bikepacking-Foto daruntergelegt waere eine Behauptung. Die Kachel zeichnet
- * dafuer ihre Schraffur, so wie sie es fuer jedes fehlende Feld tut.
- */
+/** Echt sind die mit BRouter aus OpenStreetMap-Daten (ODbL) gerechneten Strecken, ihre Distanz und Hoehenmeter sowie die Packliste, nur Zeitraum, Radtyp und Schlafaufbau sind Beispiele, und ein Titelfoto fehlt bewusst. */
 
 export const DEMO_TOURS = [
   {
@@ -99,7 +74,6 @@ export const DEMO_TOURS = [
   },
 ];
 
-/** Steht als Beschreibung an jeder Beispieltour — auf der Kachel und im Blatt. */
 export const DEMO_TOUR_NOTE =
   "Sample tour shipped with this browser demo. The track is routed over " +
   "OpenStreetMap data with BRouter (ODbL), elevation from SRTM; distance and " +

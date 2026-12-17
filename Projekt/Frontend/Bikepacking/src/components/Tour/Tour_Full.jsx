@@ -8,11 +8,6 @@ import { EmptyPlate, LockedRegion } from "../ui/Sheet.jsx";
 import { UserContext } from "../../Context/UserContext.jsx";
 import { DEMO } from "../../lib/demo.js";
 
-/**
- * The drawing area and its title block. The route is plotted twice — a heavy
- * ink line under a clay one, the way a drawing weights its principal element —
- * and the frame around it is the plate frame used everywhere else.
- */
 function Tour_Full() {
   const { user, requireLogin } = useContext(UserContext);
   const [routeCoordinates, setRouteCoordinates] = useState([]);
@@ -34,7 +29,7 @@ function Tour_Full() {
     });
   };
 
-  /** Karte und Eckdaten leeren — den Rest des Formulars räumt der Context. */
+  /** Leert Karte und Eckdaten, den Rest des Formulars räumt der Context. */
   const handleReset = () => {
     setRouteCoordinates([]);
     setTourInfo({ km: 0, hm: 0, name: "", gpxFileName: "" });
@@ -64,8 +59,7 @@ function Tour_Full() {
             onUploadSuccess={handleGPXLoad}
             onReset={handleReset}
           />
-          {/* Im Demo-Modus gibt es nichts zu sperren: das Blatt fuehrt zu
-              keinem Konto, also steht es offen. */}
+          {/* Im Demo-Modus fuehrt das Blatt zu keinem Konto und steht deshalb offen. */}
           <LockedRegion
             locked={!DEMO && !user}
             title="Log in to describe a tour"
@@ -99,11 +93,7 @@ function Tour_Full() {
                   className="h-full w-full"
                 >
                   <TileLayer
-                    // CARTO verlangt fuer seine Basemaps inzwischen einen
-                    // API-Key: die Kacheln kamen zwar mit 200 zurueck, trugen
-                    // aber quer ueber die Karte "API KEY REQUIRED". Die
-                    // Standardkacheln von OpenStreetMap brauchen keinen
-                    // Schluessel; entfaerbt werden sie in index.css.
+                    // OpenStreetMap statt CARTO, weil CARTO inzwischen einen API-Key verlangt und sonst "API KEY REQUIRED" über die Karte schrieb.
                     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                   />

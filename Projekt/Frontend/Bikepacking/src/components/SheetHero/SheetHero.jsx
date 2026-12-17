@@ -8,14 +8,6 @@ const LINES = [
   { text: "Your packlist.", gloss: "Grams · euros" },
 ];
 
-/**
- * The first viewport, and the thesis: a sheet, not a hero image.
- *
- * The three lines are the three steps of the job, each on its own ruled row
- * with the mono gloss naming what that step actually takes. The photograph
- * sits beside them as a framed plate. The title block along the bottom answers
- * what / in / out and holds the one primary action.
- */
 export default function SheetHero({ imagePath, imageSrcSet, plateCaption }) {
   return (
     <section className="sheet-pad">
@@ -46,11 +38,7 @@ export default function SheetHero({ imagePath, imageSrcSet, plateCaption }) {
           <Plate
             src={imagePath}
             srcSet={imageSrcSet}
-            /* Nachgemessen, nicht geschaetzt: unter 1024px fuellt die Platte
-               rund 92vw, darueber rund 28vw, und ab 1920px steht das Blatt
-               still bei etwa 500px. Muss mit HERO_SIZES in vite.config.js
-               uebereinstimmen — sonst laedt der Preload eine andere Groesse
-               als das Bild, und der Browser holt beide. */
+            /* Nachgemessen statt geschaetzt und muss mit HERO_SIZES in vite.config.js uebereinstimmen, sonst holt der Browser zwei Groessen. */
             sizes="(min-width: 1920px) 500px, (min-width: 1024px) 28vw, 92vw"
             width={2222}
             height={1250}

@@ -21,13 +21,7 @@ const dateLabel = (iso) => {
 
 const num = (n) => Number(n || 0).toLocaleString("en-GB");
 
-/**
- * Das Konto: was gespeichert ist, und was davon öffentlich steht.
- *
- * Veröffentlichen ist hier ein eigener Schritt und kein Nebeneffekt des
- * Speicherns — eine Tour landet erst auf dem Index, wenn sie ausdrücklich
- * dorthin geschickt wird, und lässt sich genauso wieder zurückziehen.
- */
+/** Veröffentlichen ist ein eigener Schritt und kein Nebeneffekt des Speicherns. */
 function UserPage() {
   const { user, requireLogin, logout, checking } = useContext(UserContext);
 
@@ -68,13 +62,7 @@ function UserPage() {
     load();
   }, [user, load]);
 
-  /**
-   * Eine Tour endgültig löschen.
-   *
-   * Die Packliste bleibt: sie hängt am Konto und lässt sich an einer anderen
-   * Tour weiterverwenden. Track und Cover gehörten nur dieser Tour und räumt
-   * der Server mit ab.
-   */
+  /** Die Packliste bleibt, weil sie am Konto hängt, Track und Cover räumt der Server mit ab. */
   const deleteTour = async () => {
     setError("");
     setBusy(true);

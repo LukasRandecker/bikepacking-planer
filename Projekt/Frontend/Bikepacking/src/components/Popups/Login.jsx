@@ -6,14 +6,7 @@ import api, { errorMessage } from "../../lib/api.js";
 
 const MIN_PASSWORD = 8;
 
-/**
- * Ein- und Registrieren.
- *
- * Das Passwort wird hier nur eingetippt und weggeschickt — verglichen wird es
- * auf dem Server gegen einen bcrypt-Hash. Der Client bekommt es nie zu sehen,
- * und die Sitzung kommt als httpOnly-Cookie zurück, das JavaScript nicht lesen
- * kann.
- */
+/** Das Passwort wird nur weggeschickt und auf dem Server gegen einen bcrypt-Hash geprüft, die Sitzung kommt als httpOnly-Cookie zurück. */
 const Login_Popup = ({ onClose, onLoginSuccess, loginMessage }) => {
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");

@@ -16,19 +16,7 @@ const nf = (n, d = 0) =>
     maximumFractionDigits: d,
   });
 
-/**
- * Where gear comes from.
- *
- * The catalogue is a real table on the server, so it is drawn as one: the
- * search box sits above a list of records with a count beside it, and every
- * row is a stored item with its origin printed underneath. A free-text field
- * that quietly invents an item on submit would hide the fact that there is a
- * database behind this at all.
- *
- * Two scopes only — the shared catalogue, and the items this account added
- * itself. Other people's private items are never in the result set; the server
- * decides that, not this component.
- */
+/** Other people's private items never appear here, because the server decides the result set, not this component. */
 export default function Packlist_ItemPicker({
   category,
   addedIds = [],
@@ -50,8 +38,7 @@ export default function Packlist_ItemPicker({
   const { user } = useContext(UserContext);
   const added = new Set(addedIds);
 
-  // Jede Suche bekommt eine Nummer; nur die jüngste darf schreiben, sonst
-  // überholt eine langsame Antwort eine schnellere.
+  // Jede Suche bekommt eine Nummer und nur die jüngste darf schreiben, sonst überholt eine langsame Antwort eine schnellere.
   const runId = useRef(0);
 
   const load = useCallback(
@@ -126,10 +113,7 @@ export default function Packlist_ItemPicker({
           <label htmlFor={searchId} className="t-label t-label--ink">
             Search the catalogue
           </label>
-          {/* Der Ring sitzt am Rahmen, nicht am nackten Eingabefeld — das
-              Feld selbst hat keinen eigenen Rand. `outline-none` am Input
-              bleibt deshalb nötig, darf aber nicht der einzige Zustand sein:
-              vorher war das Feld beim Tabben nicht zu erkennen. */}
+          {/* Der Ring sitzt am Rahmen, weil das Feld selbst keinen Rand hat und mit `outline-none` beim Tabben sonst nicht zu erkennen war. */}
           <div className="flex items-center gap-2 border border-ink bg-sheet px-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-clay">
             <span aria-hidden="true" className="flex-none text-ink-soft">
               <IconSearch size={16} />

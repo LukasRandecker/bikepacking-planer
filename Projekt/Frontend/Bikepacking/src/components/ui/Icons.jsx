@@ -1,10 +1,4 @@
-/**
- * Icons drawn for this sheet, not imported from a library.
- *
- * One grammar, no exceptions: a 24-unit grid, 1.5 stroke, square caps, mitred
- * joins, straight segments only. Every off-the-shelf icon set rounds its caps
- * and joins, which is the one thing this design system does not do.
- */
+/** Drawn here instead of imported, because off-the-shelf icon sets round their caps and joins, which this design system never does. */
 
 const base = {
   width: 24,
@@ -35,7 +29,6 @@ function Svg({ size = 20, title, children, ...rest }) {
   );
 }
 
-/* The mark: the ridden line as a drafting polyline, nodes squared off. */
 export const Mark = (p) => (
   <Svg {...p}>
     <path d="M2 19h6V10h6V5h6" />
@@ -106,7 +99,6 @@ export const IconMail = (p) => (
   </Svg>
 );
 
-/* A figure built the only way this system builds anything: from straight cuts. */
 export const IconAccount = (p) => (
   <Svg {...p}>
     <path d="M9 3h6v6H9z" />
@@ -132,9 +124,7 @@ export const IconCheck = (p) => (
   </Svg>
 );
 
-/* Start over: a fresh sheet with its corner turned, and the plus that means a
-   blank one. A round refresh spiral is the one shape this grammar cannot draw,
-   so the action is named by what it produces instead. */
+/* Named by what it produces, because a round refresh spiral is the one shape this grammar cannot draw. */
 export const IconRedraw = (p) => (
   <Svg {...p}>
     <path d="M5 2h9l5 5v15H5z" />
@@ -143,7 +133,6 @@ export const IconRedraw = (p) => (
   </Svg>
 );
 
-/* Searching the catalogue. The lens is squared off like everything else here. */
 export const IconSearch = (p) => (
   <Svg {...p}>
     <path d="M4 4h11v11H4z" />
@@ -157,7 +146,6 @@ export const IconPlus = (p) => (
   </Svg>
 );
 
-/* Warning: the drawing's own revision triangle. */
 export const IconAlert = (p) => (
   <Svg {...p}>
     <path d="M12 3 22 20H2z" />

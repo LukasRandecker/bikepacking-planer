@@ -1,17 +1,8 @@
 const path = require("path");
 
-/**
- * Gemeinsame Absicherung für alles, was Dateien annimmt oder ausliefert.
- *
- * Die Upload-Endpunkte sind die offenste Stelle der App: Hier kommt ein vom
- * Client gewählter Dateiname an, und der wird niemals als Pfad verwendet.
- */
+/** Ein vom Client gewählter Dateiname wird niemals als Pfad verwendet. */
 
-/**
- * Ein Dateiname, den der Client geschickt hat, wird auf seinen letzten
- * Bestandteil reduziert und von allem befreit, was ihn zu einem Pfad machen
- * könnte. `../../app.js` wird zu `app.js`, `C:\x\y.gpx` zu `y.gpx`.
- */
+/** Reduziert auf den letzten Bestandteil, sodass `../../app.js` zu `app.js` wird. */
 function safeName(input) {
   if (typeof input !== "string") return "";
   const base = path.basename(input.replace(/\\/g, "/"));
@@ -21,11 +12,7 @@ function safeName(input) {
     .slice(0, 120);
 }
 
-/**
- * Löst `name` innerhalb von `dir` auf und gibt null zurück, wenn das Ergebnis
- * den Ordner verlässt. Der Vergleich läuft über den aufgelösten Pfad, nicht
- * über den String — ein `..` kann sich auch durch Symlinks einschleichen.
- */
+/** Vergleicht den aufgelösten Pfad statt des Strings, weil sich `..` auch über Symlinks einschleichen kann. */
 function resolveInside(dir, name) {
   const safe = safeName(name);
   if (!safe) return null;
@@ -38,11 +25,7 @@ function resolveInside(dir, name) {
   return full;
 }
 
-/**
- * Ein eindeutiger Speichername mit der geprüften Endung. Der Originalname
- * landet nie auf der Platte: zwei Nutzer mit „bild.jpg" würden sich sonst
- * gegenseitig überschreiben, und ein präparierter Name wäre ein Pfad.
- */
+/** Eindeutiger Name statt Originalname, weil sich gleichnamige Uploads sonst überschreiben und ein präparierter Name ein Pfad wäre. */
 function storageName(originalName, allowedExtensions) {
   const ext = path.extname(safeName(originalName)).toLowerCase();
   if (!allowedExtensions.includes(ext)) return null;

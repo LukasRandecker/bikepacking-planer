@@ -1,20 +1,4 @@
-/**
- * Einmalige Migration: Item-Herkunft auf das neue Enum bringen.
- *
- * Früher gab es nur CATALOG und USER, und USER hieß "sieht nur, wem es
- * gehört". Jetzt sind es drei:
- *
- *   CATALOG    Grundkatalog
- *   COMMUNITY  von einem Nutzer beigesteuert, für alle sichtbar
- *   PRIVATE    persönliche Kopie, nur für den Besitzer
- *
- * Altbestand wird zu PRIVATE, nicht zu COMMUNITY: die Einträge wurden
- * angelegt, als "eigenes Item" noch privat bedeutete. Wer sie mit anderen
- * teilen will, entscheidet das selbst — eine Migration stellt niemandem
- * ungefragt seine Sachen ins Schaufenster.
- *
- *   npm run migrate:sources
- */
+/** Einmalige Migration von CATALOG/USER auf CATALOG/COMMUNITY/PRIVATE, wobei Altbestand PRIVATE wird, damit niemand ungefragt im Schaufenster steht. */
 const path = require('path');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');

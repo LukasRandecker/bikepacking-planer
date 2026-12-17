@@ -17,8 +17,8 @@ What it refuses: the rounded card-grid product page the category ships, and its
 predictable opposite, the dark surface with a neon accent.
 
 Direction pinned by the brief (minimal architecture/studio branding; references
-Rule Studio, Zenit, EYRC). Concept seed `2de63fb5`. The direction contract is an
-HTML comment at the top of `index.html` and survives the production build.
+Rule Studio, Zenit, EYRC). Concept seed `2de63fb5`. The direction contract is
+this file; the copy that sat as an HTML comment in `index.html` was removed.
 
 ## Ground rules
 

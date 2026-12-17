@@ -16,7 +16,6 @@ const CATEGORIES = [
   "Other",
 ];
 
-/** The schedule of parts: six fixed categories, each folding open on demand. */
 function Packlist_Full() {
   const { itemsByCategory, activeSetupId, totalWeight } =
     useContext(SetupItemsContext);
